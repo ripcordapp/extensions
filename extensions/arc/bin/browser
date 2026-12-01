@@ -47,8 +47,8 @@ case $command in
     errors=$(sed "s/BROWSER_ID/$id/" "$here/window.applescript" |
       osascript - "$incognito" "$text" "$target" 2>&1 >/dev/null) && exit 0
     case $errors in
-      *"(1000)"*) echo "$name has no Space named “$text”." >&2 ;;
-      *) printf '%s\n' "$errors" | tail -1 >&2 ;;
+      *"(1000)"*) echo "$name has no Space named “${text}”." >&2 ;;
+      *) printf '%s\n' "$errors" | tail -1 | sed -e 's/.*execution error: //' -e 's/ (-[0-9]*)$//' >&2 ;;
     esac
     exit 1
     ;;
@@ -57,13 +57,16 @@ case $command in
     # File › Blank Window, pressed through Accessibility as neither browser scripts it: Arc's item
     # by its identifier, which stays whatever the language, Cra's by its title, as all its items
     # share one identifier. Tried again until the menus are up, as they aren't just after launch.
-    exec osascript -l JavaScript "$here/blank-window.js" "$id" "$name"
+    errors=$(osascript -l JavaScript "$here/blank-window.js" "$id" "$name" 2>&1 >/dev/null) && exit 0
+    # Its own message, without the script's path and osascript's error number around it.
+    printf '%s\n' "$errors" | tail -1 | sed -e 's/.*Error: //' -e 's/ (-[0-9]*)$//' >&2
+    exit 1
     ;;
 
   search-history)
     [ -f "$history" ] || { echo "$name's history file isn't there." >&2; exit 1; }
     # The 5,000 pages visited last, newest first, read only. The browser holds the file locked
-    # while it runs, so a copy is read then. sqlite3 writes the answer's JSON itself.
+    # while it runs, so a copy is read then. sqlite3 writes each row's JSON.
     app=$(mdfind "kMDItemCFBundleIdentifier == '$id'" 2>/dev/null | head -1)
     query="
       WITH recent AS (
@@ -80,18 +83,22 @@ case $command in
           CASE WHEN instr(place, ':') > 0 THEN substr(place, 1, instr(place, ':') - 1) ELSE place END AS host
         FROM hosts
       )
-      SELECT json_object('sections', json_array(json_object('title', 'History', 'items',
-        json_group_array(json(json_object('id', url, 'title', title, 'subtitle', host, 'actions', json_array(
-          json(json_object('title', 'Open in $name', 'type', 'open', 'target', url, 'app', nullif('$app', ''))),
-          json(json_object('title', 'Copy URL', 'type', 'copy', 'text', url)),
-          json(json_object('title', 'Copy Title', 'type', 'copy', 'text', title)),
-          json(json_object('title', 'Copy as Markdown', 'type', 'copy', 'text', '[' || title || '](' || url || ')'))
-        ))) ORDER BY last_visit_time DESC))))
-      FROM rows;"
-    answer=$(sqlite3 -readonly "file:$history?mode=ro" "$query" 2>/dev/null) && { printf '%s\n' "$answer"; exit 0; }
+      SELECT json_object('id', url, 'title', title, 'subtitle', host, 'actions', json_array(
+          json_object('title', 'Open in $name', 'type', 'open', 'target', url, 'app', nullif('$app', '')),
+          json_object('title', 'Copy URL', 'type', 'copy', 'text', url),
+          json_object('title', 'Copy Title', 'type', 'copy', 'text', title),
+          json_object('title', 'Copy as Markdown', 'type', 'copy', 'text', '[' || title || '](' || url || ')')))
+      FROM rows ORDER BY last_visit_time DESC;"
+    # One row a line, in the query's order (JSON escapes any newline), joined into the answer.
+    answer() { printf '{"sections":[{"title":"History","items":['; paste -sd , - | tr -d '\n'; printf ']}]}\n'; }
+    rows=$(sqlite3 -readonly "file:$history?mode=ro" "$query" 2>/dev/null) && {
+      printf '%s\n' "$rows" | answer
+      exit 0
+    }
     copy=$(mktemp) || exit 1
     trap 'rm -f "$copy"' EXIT
-    cp "$history" "$copy" && sqlite3 -readonly "$copy" "$query"
+    cp "$history" "$copy" && rows=$(sqlite3 -readonly "$copy" "$query") || exit 1
+    printf '%s\n' "$rows" | answer
     ;;
 
   *) echo "unknown command: $command" >&2; exit 64 ;;

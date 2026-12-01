@@ -46,19 +46,21 @@ function run(argv) {
     throw new Error('Allow Ripcord under System Settings › Privacy & Security › Accessibility.')
   }
   const running = () => $.NSRunningApplication.runningApplicationsWithBundleIdentifier(id).firstObject
-  if (running().isNil()) {
+  const missing = (object) => !object || object.isNil()
+  if (missing(running())) {
     const url = $.NSWorkspace.sharedWorkspace.URLForApplicationWithBundleIdentifier(id)
-    if (url.isNil()) throw new Error(name + " isn't installed.")
+    if (missing(url)) throw new Error(name + " isn't installed.")
     $.NSWorkspace.sharedWorkspace.openURL(url)
   }
-  for (let tries = 0; tries < 40; tries++) {
+  // Up to 8 seconds, of the 10 the command asks for: a browser just launched takes a while.
+  for (let tries = 0; tries < 160; tries++) {
     const app = running()
-    if (!app.isNil()) {
+    if (!missing(app)) {
       app.activateWithOptions(0)
       const item = blankWindowItem(app.processIdentifier, name)
       if (item && $.AXUIElementPerformAction(item, $('AXPress')) === 0) return ''
     }
-    delay(0.04)
+    delay(0.05)
   }
   throw new Error("Couldn't find " + name + "'s Blank Window menu item.")
 }
