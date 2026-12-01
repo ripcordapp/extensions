@@ -47,7 +47,8 @@ case $request in
       # it's stopped after 1.5 seconds, within the 2 the form has. The one that stops it writes
       # nowhere, as Ripcord waits for whatever still holds this script's output.
       tab=$(
-        sed "s/BROWSER_ID/$id/; s/CURRENT_TAB/$current/; s/TAB_TITLE/$name/" "$here/tab.applescript" |
+        # Quiet when osascript ends without reading it all, as when it's stopped.
+        sed "s/BROWSER_ID/$id/; s/CURRENT_TAB/$current/; s/TAB_TITLE/$name/" "$here/tab.applescript" 2>/dev/null |
           osascript - 2>/dev/null &
         asking=$!
         (sleep 1.5; kill $asking) >/dev/null 2>&1 &
