@@ -4,8 +4,22 @@ Extensions for [Ripcord](https://github.com/ripcordapp/ripcord), the macOS launc
 each under `extensions/`. Ripcord's Store lists them from `index.json` and installs one into
 `~/.config/ripcord/extensions/<name>/`.
 
-How an extension is written, and what Ripcord asks of it, is in Ripcord's
-[design doc](https://github.com/ripcordapp/ripcord/blob/main/docs/design/extensions.md).
+How to write one, and everything Ripcord runs today, is in [AGENTS.md](AGENTS.md): it's written
+so an agent can make an extension from it alone. Ripcord's
+[design doc](https://github.com/ripcordapp/ripcord/blob/main/docs/design/extensions.md) has the
+reasons, and what's still to come.
+
+## Making one with an agent
+
+Clone this repository, open your coding agent in it, and ask, for example:
+
+```text
+Read AGENTS.md, then make an extension that <does what you want>. Add a test case, rebuild the
+index, and make sure scripts/build-index.py --check and tests/run.sh pass.
+```
+
+Claude Code reads AGENTS.md through CLAUDE.md; Codex and others read AGENTS.md themselves. Then try
+it in Ripcord, as AGENTS.md's last section says, and open a pull request.
 
 ## Adding or changing one
 
