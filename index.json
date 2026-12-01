@@ -2,6 +2,37 @@
   "format": 1,
   "extensions": [
     {
+      "name": "arc",
+      "title": "Arc",
+      "description": "Open new windows in Arc, its Spaces and incognito, and search Arc's history.",
+      "version": "0.1.0",
+      "author": "meltin",
+      "path": "extensions/arc",
+      "permissions": [
+        "exec",
+        "files:~/Library/Application Support/Arc/User Data/Default/History"
+      ],
+      "commands": [
+        {
+          "title": "Open New Window",
+          "description": "A new Arc window, showing the Space typed if any."
+        },
+        {
+          "title": "Open New Blank Window",
+          "description": "Arc's File › Blank Window, pressed through Accessibility."
+        },
+        {
+          "title": "Open New Incognito Window",
+          "description": "An incognito window, opening the URL typed or searching Google for the text."
+        },
+        {
+          "title": "Search History",
+          "description": "The 5,000 pages visited last in Arc, newest first."
+        }
+      ],
+      "icon": "extensions/arc/icon.png"
+    },
+    {
       "name": "bookmarks",
       "title": "Bookmarks",
       "description": "Search the bookmarks kept in a Markdown file, as links under # headings.",
@@ -104,6 +135,37 @@
         }
       ],
       "icon": "extensions/cleanshot/icon.png"
+    },
+    {
+      "name": "cra",
+      "title": "Cra",
+      "description": "Open new windows in Cra, the Arc-like browser, and search Cra's history.",
+      "version": "0.1.0",
+      "author": "meltin",
+      "path": "extensions/cra",
+      "permissions": [
+        "exec",
+        "files:~/Library/Application Support/Cra/Chromium/Default/History"
+      ],
+      "commands": [
+        {
+          "title": "Open New Window",
+          "description": "A new Cra window, showing the Space typed if any."
+        },
+        {
+          "title": "Open New Blank Window",
+          "description": "Cra's File › Blank Window, pressed through Accessibility."
+        },
+        {
+          "title": "Open New Incognito Window",
+          "description": "An incognito window, opening the URL typed or searching Google for the text."
+        },
+        {
+          "title": "Search History",
+          "description": "The 5,000 pages visited last in Cra, newest first."
+        }
+      ],
+      "icon": "extensions/cra/icon.png"
     },
     {
       "name": "dummy-text",
