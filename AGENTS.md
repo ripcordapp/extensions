@@ -80,6 +80,8 @@ A `list` command with an option:
 - `mode` is `list` or `run`. A command of another mode is left out.
 - `run` is the executable, relative to the folder, and its arguments, split at spaces.
 - `keyword` is optional: a short word that finds the command in the root search.
+- `timeout` is optional: seconds the command may take to answer, up to 10; 2 when left out. Ask
+  for more only when it must wait on something slow, as Arc's window commands wait for Arc to start.
 - `arguments` are fields beside the search bar: `text`, `password` or `dropdown` (with `data`).
   - A field sends what it shows, so one left alone sends `""`. A dropdown left alone also sends
     `""`, so pick your default yourself.
@@ -99,7 +101,8 @@ line of JSON, its keys sorted, to its stdin:
 
 - A command that needs nothing from the request may leave stdin unread.
 - PATH is the user's login shell's. `RIPCORD_EXTENSION` holds the extension's name.
-- It has **2 seconds** to answer on stdout. Later, Ripcord shows "It didn't answer in time".
+- It has **2 seconds** to answer on stdout, or the command's `timeout`. Later, Ripcord stops it
+  and shows "It didn't answer in time".
 - Exit with a non-zero status to fail. Ripcord shows the last line written to stderr.
 
 ### A `list` command
@@ -146,6 +149,18 @@ The panel closes before it runs. Answer one of these:
   JavaScript for Automation (`#!/usr/bin/osascript -l JavaScript`). Don't use Python, Node or
   Homebrew in an extension; a Mac without the developer tools has none of them. (This
   repository's own scripts use Python; they run only here and in CI.)
+- `/bin/sh` on a Mac is bash 3.2. Run your script as Ripcord does, by its path
+  (`./extensions/<name>/bin/<name>`), not with `sh`, which may be a newer shell of yours. bash 3.2
+  misreads a here-document inside `$( … )` when its text holds an apostrophe or a parenthesis, and
+  quietly does nothing: keep AppleScript or JavaScript in their own files beside the script (see
+  `extensions/arc/bin`).
+- AppleScript that uses an app's own terms (`window`, `space` …) compiles only with the app named
+  in its source: write the bundle identifier in, and pass what the user typed as arguments
+  (`osascript - "$text"`, read with `on run argv`), never inside the source.
+- To call a C function from JavaScript for Automation, such as Accessibility's, bind it with its
+  types first: `ObjC.bindFunction('AXUIElementCopyAttributeValue', ['int', ['id', 'id', 'id*']])`
+  (see `extensions/arc/bin/blank-window.js`).
+- Ripcord's own macOS permissions (Accessibility, Automation) cover what its extensions run.
 - macOS's `awk` counts bytes, not characters. To count Japanese text, use JavaScript for
   Automation (see `extensions/dummy-text`).
 - Read the request:
@@ -210,7 +225,9 @@ Each case is a folder, `tests/cases/<case>/`, holding:
 
 - PATH is only `tests/bin:/usr/bin:/bin`, not a login shell's.
 - stderr is part of the answer, so a warning breaks the comparison.
-- `tests/bin/open` prints what it would open instead of opening it.
+- `tests/bin` stands in for what a test mustn't really do: `open` prints what it would open,
+  `osascript` prints the app and arguments an AppleScript would get (JavaScript for Automation still
+  runs), and `mdfind` answers one fixed app path. Add one there rather than driving a real app.
 - A `list` answer's actions are only compared, never run.
 
 Make `expected` by running the case as `run.sh` does, then read it:
@@ -251,3 +268,4 @@ to hold:
 | `cleanshot` | answer nothing from many `run` commands, opening a URL scheme, with dropdown fields |
 | `dummy-text` | `paste` from a `run` command, counting characters in JavaScript for Automation |
 | `search-repositories` | walk folders fast, `open` in a chosen app, and test against a built tree |
+| `arc`, `cra` | drive an app with AppleScript and Accessibility, ask for more time, read a SQLite file with `sqlite3`'s JSON, and share one `bin/` between two extensions |
