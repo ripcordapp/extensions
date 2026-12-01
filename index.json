@@ -184,6 +184,22 @@
       "icon": "extensions/dummy-text/icon.png"
     },
     {
+      "name": "http-status-codes",
+      "title": "HTTP Status Codes",
+      "description": "Look up an HTTP status code by its number or name, and open its page on MDN.",
+      "version": "0.1.0",
+      "author": "meltin",
+      "path": "extensions/http-status-codes",
+      "permissions": [],
+      "commands": [
+        {
+          "title": "HTTP Status Codes",
+          "description": "Every status code under its class, with what it means."
+        }
+      ],
+      "icon": "extensions/http-status-codes/icon.png"
+    },
+    {
       "name": "search-repositories",
       "title": "Git Repos",
       "description": "Find the Git repositories on this Mac and open one in Finder, your editor or its remote.",

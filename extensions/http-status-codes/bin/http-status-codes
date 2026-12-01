@@ -1,0 +1,94 @@
+#!/bin/sh
+# HTTP Status Codes as a Ripcord extension, listed as Raycast's lists them: each code under its
+# class, a dot in the class's color, the code and its name. The codes are those of RFC 9110 and the
+# other RFCs MDN lists, with a line on what each means to search by. sh and awk, which every Mac
+# has; Ripcord filters the list as you type.
+cat > /dev/null
+awk -F '\t' '
+  function json(s) { gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); return "\"" s "\"" }
+  BEGIN {
+    name[1] = "1xx Informational"; color[1] = "blue"
+    name[2] = "2xx Successful"; color[2] = "green"
+    name[3] = "3xx Redirection"; color[3] = "yellow"
+    name[4] = "4xx Client Error"; color[4] = "orange"
+    name[5] = "5xx Server Error"; color[5] = "red"
+    printf "{\"sections\":["
+  }
+  {
+    class = substr($1, 1, 1)
+    if (class != last) {
+      printf "%s{\"title\":%s,\"items\":[", (last == "" ? "" : "]},"), json(name[class])
+      last = class; first = 1
+    }
+    page = "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/" $1
+    printf "%s{\"id\":%s,\"title\":%s,\"subtitle\":%s,\"keywords\":[%s],\"icon\":{\"dot\":%s},\"actions\":[", \
+      (first ? "" : ","), json($1), json($1), json($2), json($3), json(color[class])
+    printf "{\"title\":\"Open in Browser\",\"type\":\"open\",\"target\":%s},", json(page)
+    printf "{\"title\":\"Copy Code\",\"type\":\"copy\",\"text\":%s},", json($1)
+    printf "{\"title\":\"Copy Name\",\"type\":\"copy\",\"text\":%s}]}", json($2)
+    first = 0
+  }
+  END { print "]}]}" }
+' <<'CODES'
+100	Continue	The request's start was fine; send the rest.
+101	Switching Protocols	The server is switching to the protocol asked for.
+102	Processing	Received and being worked on; no response yet.
+103	Early Hints	Headers to preload with while the response is prepared.
+200	OK	The request succeeded.
+201	Created	The request succeeded and made a new resource.
+202	Accepted	Received, but not acted on yet.
+203	Non-Authoritative Information	Succeeded, with metadata from a copy.
+204	No Content	Succeeded, with nothing to send back.
+205	Reset Content	Succeeded; reset the document that sent it.
+206	Partial Content	Here is the range of the resource asked for.
+207	Multi-Status	Statuses for several resources (WebDAV).
+208	Already Reported	Members listed earlier in this response (WebDAV).
+226	IM Used	The response is the result of instance manipulations.
+300	Multiple Choices	There is more than one possible response.
+301	Moved Permanently	The resource has a new URL for good.
+302	Found	The resource is at another URL for now.
+303	See Other	Get the result from another URL with GET.
+304	Not Modified	The cached copy is still current.
+307	Temporary Redirect	Repeat the request at another URL, same method.
+308	Permanent Redirect	Use the other URL from now on, same method.
+400	Bad Request	The server can't read the request.
+401	Unauthorized	Authentication is needed.
+402	Payment Required	Reserved for payment systems.
+403	Forbidden	Known, but not allowed to see this.
+404	Not Found	The server can't find the resource.
+405	Method Not Allowed	The resource doesn't take this method.
+406	Not Acceptable	Nothing matches the Accept headers sent.
+407	Proxy Authentication Required	Authentication is needed by a proxy.
+408	Request Timeout	The server gave up waiting for the request.
+409	Conflict	The request conflicts with the resource's state.
+410	Gone	The resource is gone for good.
+411	Length Required	A Content-Length header is needed.
+412	Precondition Failed	A condition in the headers wasn't met.
+413	Content Too Large	The request body is bigger than allowed.
+414	URI Too Long	The URL is longer than the server takes.
+415	Unsupported Media Type	The body's format isn't supported.
+416	Range Not Satisfiable	The range asked for is out of bounds.
+417	Expectation Failed	The Expect header can't be met.
+418	I'm a teapot	The server refuses to brew coffee with a teapot.
+421	Misdirected Request	This server can't answer for that URL.
+422	Unprocessable Content	Well formed, but its content is wrong.
+423	Locked	The resource is locked (WebDAV).
+424	Failed Dependency	An earlier request it relied on failed (WebDAV).
+425	Too Early	Won't risk processing a request that might be replayed.
+426	Upgrade Required	Switch to another protocol first.
+428	Precondition Required	The request must be conditional.
+429	Too Many Requests	Too many requests in too short a time.
+431	Request Header Fields Too Large	The headers are too large.
+451	Unavailable For Legal Reasons	Blocked for legal reasons.
+500	Internal Server Error	The server hit a problem it can't handle.
+501	Not Implemented	The server doesn't support this method.
+502	Bad Gateway	A gateway got a bad response from upstream.
+503	Service Unavailable	The server isn't ready, often down or overloaded.
+504	Gateway Timeout	A gateway didn't get a response in time.
+505	HTTP Version Not Supported	The HTTP version isn't supported.
+506	Variant Also Negotiates	Content negotiation went in a circle.
+507	Insufficient Storage	No room to store what's needed (WebDAV).
+508	Loop Detected	An infinite loop while processing (WebDAV).
+510	Not Extended	Further extensions to the request are needed.
+511	Network Authentication Required	Sign in to the network first.
+CODES
