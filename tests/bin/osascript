@@ -1,0 +1,10 @@
+#!/bin/sh
+# Stands in for osascript: JavaScript for Automation run with -l runs, as the Arc extension encodes
+# a search with it; an AppleScript read from stdin isn't run: the browser it would tell and its
+# arguments are printed and it fails, so a case sees what would have driven the browser.
+if [ "$1" = -l ]; then exec /usr/bin/osascript "$@"; fi
+shift
+printf 'osascript: %s' "$(sed -n 's/.*tell application id "\([^"]*\)".*/\1/p')" >&2
+for argument in "$@"; do printf ' [%s]' "$argument" >&2; done
+printf '\n' >&2
+exit 1
