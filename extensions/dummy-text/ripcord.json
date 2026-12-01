@@ -1,9 +1,9 @@
 {
   "apiVersion": 1,
   "name": "dummy-text",
-  "title": "Dummy Text",
+  "title": "Lorem Ipsum JP",
   "description": "Paste Japanese or English filler text of an exact length into the app you were in.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": "Ripcord",
   "icon": "icon.png",
   "permissions": [],

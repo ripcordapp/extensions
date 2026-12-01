@@ -365,5 +365,5 @@ END {
   }
   place(text, original, target, group)
   save()
-  if (V["command"] == "add") print "{\"hud\":\"Bookmark added\"}"
+  if (V["command"] == "add") print "{\"hud\":\"Bookmark saved\"}"
 }

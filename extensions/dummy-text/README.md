@@ -1,4 +1,4 @@
-# Dummy Text
+# Lorem Ipsum JP
 
 Generate Dummy Text as a Ripcord extension: type a number of characters, choose Japanese or
 English, and Return pastes filler text of exactly that length into the app you were in. It's built

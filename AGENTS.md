@@ -29,7 +29,7 @@ A `run` command with fields:
 {
   "apiVersion": 1,
   "name": "dummy-text",
-  "title": "Dummy Text",
+  "title": "Lorem Ipsum JP",
   "description": "Paste Japanese or English filler text of an exact length into the app you were in.",
   "version": "0.1.0",
   "author": "meltin",

@@ -1,5 +1,5 @@
 == after the last bookmark of the group
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 Notes.
 
@@ -13,21 +13,21 @@ Notes.
 # Tools
   * [x] [Raycast](https://raycast.com) - Launcher
 == right after a heading with only sub-headings under it
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 # A
 - [N](https://n.example)
 ## B
 - [x](https://x.example)
 == CRLF and no final newline, both kept
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 # A<CR>
 - [a](https://a.example)<CR>
 - [b](https://b.example)
 <no final newline>
 == a new group in that file, a blank line before it
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 # A<CR>
 - [a](https://a.example)<CR>
@@ -36,22 +36,22 @@ Notes.
 - [b](https://b.example)
 <no final newline>
 == a new group in an empty file
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 # New
 - [b](https://b.example)
 == no group in an empty file
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 - [b](https://b.example)
 == no file and no folder yet
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 - [b](https://b.example)
 -- folder
 bookmarks.md
 == no group goes below front matter, above the first heading
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 ---
 title: x
@@ -60,20 +60,20 @@ title: x
 # Dev
 - [A](https://a.example)
 == no group goes to the top of a file that ends in an open code block
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 - [N](https://n.example)
 Notes
 ```
 code
 == no group goes after the bookmarks above the first heading
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 - [a](https://a.example)
 - [N](https://n.example)
 # H
 == through a link to the file it points at, the link left a link
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 - [b](https://b.example)
 -- folder
@@ -81,7 +81,7 @@ bookmarks.md
 real.md
 -- link to real.md
 == after the note indented under the last bookmark
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 # Docs
 - [A](https://a.example)
@@ -90,7 +90,7 @@ real.md
 # Tools
 - [T](https://t.example)
 == after the code block indented under the last bookmark
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 # Dev
 - [A](https://a.example)
@@ -99,7 +99,7 @@ real.md
   ```
 - [N](https://n.example)
 == a new group by a name already there goes under that one
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 Notes.
 
@@ -113,7 +113,7 @@ Notes.
   * [x] [Raycast](https://raycast.com) - Launcher
 - [N](https://n.example)
 == what's typed is trimmed, and a description follows a hyphen
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 Notes.
 
@@ -127,7 +127,7 @@ Notes.
 # Tools
   * [x] [Raycast](https://raycast.com) - Launcher
 == a title with a lone bracket that still reads back
-{"hud":"Bookmark added"}
+{"hud":"Bookmark saved"}
 -- file
 Notes.
 
