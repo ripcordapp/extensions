@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stands in for open(1): prints what it would open.
+printf "%s\n" "$1"
