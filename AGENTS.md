@@ -154,6 +154,8 @@ The panel closes before it runs. Answer one of these:
   misreads a here-document inside `$( … )` when its text holds an apostrophe or a parenthesis, and
   quietly does nothing: keep AppleScript or JavaScript in their own files beside the script (see
   `extensions/arc/bin`).
+- Write `${name}` rather than `$name` right before a non-ASCII character: in a UTF-8 locale bash 3.2
+  reads `$name”` as one variable's name, and prints nothing for it.
 - AppleScript that uses an app's own terms (`window`, `space` …) compiles only with the app named
   in its source: write the bundle identifier in, and pass what the user typed as arguments
   (`osascript - "$text"`, read with `on run argv`), never inside the source.
