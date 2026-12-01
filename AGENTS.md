@@ -79,6 +79,9 @@ A `list` command with an option:
 - `author` is the GitHub username of whoever the extension is for.
 - `mode` is `list` or `run`. A command of another mode is left out.
 - `run` is the executable, relative to the folder, and its arguments, split at spaces.
+- `app` is optional, beside `icon`: the bundle identifier of the app the extension is for
+  (`"app": "company.thebrowser.Browser"` for Arc's commands). Ripcord's onboarding offers such an
+  extension only on a Mac with that app; the Store lists it for everyone.
 - `keyword` is optional: a short word that finds the command in the root search.
 - `timeout` is optional: seconds the command may take to answer, up to 10; 2 when left out. Ask
   for more only when it must wait on something slow, as Arc's window commands wait for Arc to start.
