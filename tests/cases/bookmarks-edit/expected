@@ -1,0 +1,83 @@
+== in place, keeping the line's start
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast 2](https://raycast.com)
+== above the first heading stays there
+-- file
+- [b](https://a.example)
+# H
+== the URL and the description
+-- file
+Notes.
+
+# Docs
+- [Swift](https://www.swift.org) - The language
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== spaces at the line's end stay
+-- file
+# A
+- [A2](https://a.example)  
+== a URL as written, not percent-encoded
+-- file
+# A
+- [日本](https://ja.wikipedia.org/wiki/日本)
+- [Tip](https://t.example "Home")
+== quotes, a backslash and Japanese, there and back
+-- file
+# 日本
+- [Say "bye"](https://q.example/a\b) - 説明 \ "x"
+== a CRLF file
+-- file
+# A<CR>
+- [b](https://a.example)<CR>
+== to another group, the line's start kept
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+  * [x] [Raycast 2](https://raycast.com) - Launcher
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+== to a new group
+-- file
+Notes.
+
+# Docs
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+
+# New
+- [Swift](https://swift.org)
+== to a new group by a name already there, under that one
+-- file
+Notes.
+
+# Docs
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+- [Swift](https://swift.org)

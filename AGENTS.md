@@ -78,7 +78,7 @@ A `list` command with an option:
 - `version` starts at `0.1.0`. Raise it with each change, so the Store offers it as an update.
 - `author` is the GitHub username of whoever wrote it. `Ripcord` is kept for the extensions
   Ripcord's own maintainers keep: the Store shows those as "Official".
-- `mode` is `list` or `run`. A command of another mode is left out.
+- `mode` is `list`, `run` or `form`. A command of another mode is left out.
 - `run` is the executable, relative to the folder, and its arguments, split at spaces.
 - `app` is optional, beside `icon`: the bundle identifier of the app the extension is for
   (`"app": "com.google.Chrome"` for Chrome's commands). Ripcord's onboarding offers such an
@@ -138,7 +138,21 @@ answer them all and ignore `query`.
 - `open` takes any URL with a scheme (`https:`, `mailto:`, `x-apple.systempreferences:` …) or a
   path (`/…` or `~/…`). With `app`, an app's path, it opens there.
 - `copy` copies `text`.
+- An action of type `run` calls your executable again, with `"action"` (the name you gave it) and
+  `"data"` (any JSON you gave it) in the request; a plain request has neither key. Answer the new
+  list (`sections`), a `hud` line, both, a `form`, or nothing: with no list, Ripcord asks for the
+  list again. `"style": "destructive"` draws it red; `"confirm": "Delete “X”?"` asks first.
+  Identify a row by something you can check again (`extensions/bookmarks` hands back the line's
+  number and text, and refuses when the file no longer matches), since the list may be old.
 - No other action type runs yet. A row whose actions all have other types is left out.
+- A **form** is what a `form` command answers, or a `run` action:
+  `{"form": {"submit": "Save", "data": {…}, "fields": [{"name": "title", "type": "text", "title":
+  "Title", "placeholder": "…", "value": "…"}, {"type": "separator"}, …]}}`. Field types are
+  `text`, `textarea`, `dropdown` (with `options` of `title` and `value`) and `checkbox` (`"true"`
+  or `"false"`, with a `label`). ⌘Return runs you again with `"action": "submit"`, the values
+  as `arguments` and the form's `data`. Answer `{"errors": {"title": "Enter a title."}}` to keep
+  the form with a line under a field, a `hud`, a list, or nothing. Write files through a temporary
+  file beside them and `mv`, and write nothing when you answer errors (see `extensions/bookmarks`).
 - An action may give a `shortcut`, as `"cmd+shift+c"` (modifiers `ctrl`, `opt`, `shift`, `cmd`,
   then one key; ⌘ or ⌃ must be among them). It shows in the ⌘K menu and runs from the list. The
   first action is always Return's; the second is ⌘Return's unless it gives its own. Use the keys

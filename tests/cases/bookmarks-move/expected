@@ -1,0 +1,48 @@
+== the line as written, the last bookmark out of its group
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+  * [x] [Raycast](https://raycast.com) - Launcher
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+== down past where it was
+-- file
+Notes.
+
+# Docs
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+- [Swift](https://swift.org)
+== its note goes along
+-- file
+# Docs
+# Tools
+- [T](https://t.example)
+- [A](https://a.example)
+  - note about A
+== the byte order mark stays at the start
+-- file
+<BOM># Tools
+- [A](https://a.example)
+== the last line, which has no newline
+-- file
+# A
+- [a](https://a.example)
+- [b](https://b.example)
+# B
+<no final newline>
+== a line the form can't edit moves whole
+-- file
+# A
+- [Japan](https://ja.wikipedia.org/wiki/日本)
+# B
+- [Tip](https://t.example "Home")

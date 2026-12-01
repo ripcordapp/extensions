@@ -1,1 +1,1 @@
-extensions/bookmarks/bin/bookmarks
+tests/bookmarks.sh list
