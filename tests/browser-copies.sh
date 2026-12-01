@@ -1,5 +1,6 @@
 #!/bin/sh
-# extensions/arc and extensions/cra run the same bin/, the browser named by its first argument.
+# extensions/cra and extensions/chrome run the same bin/browser, the browser named by its first
+# argument.
 cd "$(dirname "$0")/.." || exit 1
 cat > /dev/null
-diff -r extensions/arc/bin extensions/cra/bin && echo same
+cmp extensions/cra/bin/browser extensions/chrome/bin/browser && echo same

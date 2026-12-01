@@ -1,0 +1,1 @@
+osascript: com.google.Chrome [true] [] [https://example.com/a]

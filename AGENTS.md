@@ -76,15 +76,16 @@ A `list` command with an option:
 - Required: `apiVersion` (1), `name`, `title`, `commands`, and in each command `name`, `title`,
   `mode` and `run`. Give the rest too, as the examples do: the Store and Settings show them.
 - `version` starts at `0.1.0`. Raise it with each change, so the Store offers it as an update.
-- `author` is the GitHub username of whoever the extension is for.
+- `author` is the GitHub username of whoever wrote it. `Ripcord` is kept for the extensions
+  Ripcord's own maintainers keep: the Store shows those as "Official".
 - `mode` is `list` or `run`. A command of another mode is left out.
 - `run` is the executable, relative to the folder, and its arguments, split at spaces.
 - `app` is optional, beside `icon`: the bundle identifier of the app the extension is for
-  (`"app": "company.thebrowser.Browser"` for Arc's commands). Ripcord's onboarding offers such an
+  (`"app": "com.google.Chrome"` for Chrome's commands). Ripcord's onboarding offers such an
   extension only on a Mac with that app; the Store lists it for everyone.
 - `keyword` is optional: a short word that finds the command in the root search.
 - `timeout` is optional: seconds the command may take to answer, up to 10; 2 when left out. Ask
-  for more only when it must wait on something slow, as Arc's window commands wait for Arc to start.
+  for more only when it must wait on something slow, as Cra's window commands wait for Cra to start.
 - `arguments` are fields beside the search bar: `text`, `password` or `dropdown` (with `data`).
   - A field sends what it shows, so one left alone sends `""`. A dropdown left alone also sends
     `""`, so pick your default yourself.
@@ -138,6 +139,12 @@ answer them all and ignore `query`.
   path (`/…` or `~/…`). With `app`, an app's path, it opens there.
 - `copy` copies `text`.
 - No other action type runs yet. A row whose actions all have other types is left out.
+- An action may give a `shortcut`, as `"cmd+shift+c"` (modifiers `ctrl`, `opt`, `shift`, `cmd`,
+  then one key; ⌘ or ⌃ must be among them). It shows in the ⌘K menu and runs from the list. The
+  first action is always Return's; the second is ⌘Return's unless it gives its own. Use the keys
+  Raycast's command of the same kind uses (Copy URL ⇧⌘C, Copy Title ⌥⌘C in a browser's history).
+- While something is typed, Ripcord keeps the rows whose title, subtitle or keywords match and
+  puts the best match first; answer the rows in the order to show with nothing typed.
 - The first action is Return and the second ⌘Return. The rest are in ⌘K, without keys.
 - Action titles are shown as given. Name what happens: "Open in Browser", "Copy URL".
 
@@ -160,7 +167,7 @@ The panel closes before it runs. Answer one of these:
   (`./extensions/<name>/bin/<name>`), not with `sh`, which may be a newer shell of yours. bash 3.2
   misreads a here-document inside `$( … )` when its text holds an apostrophe or a parenthesis, and
   quietly does nothing: keep AppleScript or JavaScript in their own files beside the script (see
-  `extensions/arc/bin`).
+  `extensions/cra/bin`).
 - Write `${name}` rather than `$name` right before a non-ASCII character: in a UTF-8 locale bash 3.2
   reads `$name”` as one variable's name, and prints nothing for it.
 - AppleScript that uses an app's own terms (`window`, `space` …) compiles only with the app named
@@ -168,7 +175,7 @@ The panel closes before it runs. Answer one of these:
   (`osascript - "$text"`, read with `on run argv`), never inside the source.
 - To call a C function from JavaScript for Automation, such as Accessibility's, bind it with its
   types first: `ObjC.bindFunction('AXUIElementCopyAttributeValue', ['int', ['id', 'id', 'id*']])`
-  (see `extensions/arc/bin/blank-window.js`).
+  (see `extensions/cra/bin/blank-window.js`).
 - Ripcord's own macOS permissions (Accessibility, Automation) cover what its extensions run.
 - macOS's `awk` counts bytes, not characters. To count Japanese text, use JavaScript for
   Automation (see `extensions/dummy-text`).
@@ -278,4 +285,4 @@ to hold:
 | `dummy-text` | `paste` from a `run` command, counting characters in JavaScript for Automation |
 | `search-repositories` | walk folders fast, `open` in a chosen app, and test against a built tree |
 | `http-status-codes` | answer a fixed list from data in the script, with sections and a colored dot per row |
-| `arc`, `cra` | drive an app with AppleScript and Accessibility, ask for more time, read a SQLite file with `sqlite3`'s JSON, and share one `bin/` between two extensions |
+| `cra`, `chrome` | drive an app with AppleScript and Accessibility, ask for more time, read a SQLite file with `sqlite3`'s JSON, and share one script between two extensions |

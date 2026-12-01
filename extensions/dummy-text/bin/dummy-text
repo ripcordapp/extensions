@@ -109,7 +109,9 @@ function run() {
   const request = JSON.parse($.NSString.alloc.initWithDataEncoding(data, $.NSUTF8StringEncoding).js)
   const fields = request.arguments || {}
   const length = lengthFrom(fields.length ?? '')
-  // Left alone, the dropdown sends ""; Japanese, as the built-in's default.
-  const text = fields.language === 'en' ? english(length) : japanese(length)
+  // Left alone, the dropdown sends "": the Default Language option then, Japanese when that's
+  // unset or anything but "en".
+  const language = fields.language || (request.preferences || {}).language || 'ja'
+  const text = language === 'en' ? english(length) : japanese(length)
   return JSON.stringify({ paste: text })
 }

@@ -3,14 +3,19 @@
   "name": "dummy-text",
   "title": "Dummy Text",
   "description": "Paste Japanese or English filler text of an exact length into the app you were in.",
-  "version": "0.1.0",
-  "author": "meltin",
+  "version": "0.1.1",
+  "author": "Ripcord",
   "icon": "icon.png",
   "permissions": [],
+  "preferences": [
+    { "name": "language", "type": "text", "title": "Default Language",
+      "description": "The language when the field is left alone: ja or en.", "default": "ja" }
+  ],
   "commands": [
     {
       "name": "generate",
       "title": "Generate Dummy Text",
+      "keyword": "lorem",
       "description": "As many characters as the field says (1 when it's empty, up to 10,000), in the language chosen.",
       "mode": "run",
       "run": "bin/dummy-text",

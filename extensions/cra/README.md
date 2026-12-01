@@ -1,6 +1,6 @@
 # Cra
 
-Cra's commands as a Ripcord extension, as Ripcord's built-in and Raycast's Arc extension have them:
+Cra's commands as a Ripcord extension, as Raycast's Arc extension has them:
 Open New Window (with a Space to show), Open New Blank Window, Open New Incognito Window (with a URL
 to open, or text to search) and Search History, the 5,000 pages visited last.
 
@@ -10,8 +10,8 @@ to open, or text to search) and Search History, the 5,000 pages visited last.
 - Search History reads Cra's history file read-only, or a copy of it while Cra holds it locked.
 
 Written in sh, AppleScript, JavaScript for Automation and `sqlite3`, so it needs nothing installed.
-`bin/` is the same in `extensions/arc` and `extensions/cra`; the first word after `bin/browser`
-says which browser. Arc has its own extension.
+`bin/browser` is the same file as in `extensions/chrome`; the first word after it says which
+browser.
 
 Install it from Ripcord's Store. To work on it, link this folder in instead, so Ripcord reads
 your copy as you edit it:
