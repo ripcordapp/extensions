@@ -120,6 +120,27 @@
         }
       ],
       "icon": "dummy-text/icon.png"
+    },
+    {
+      "name": "search-repositories",
+      "title": "Git Repos",
+      "description": "Find the Git repositories on this Mac and open one in Finder, your editor or its remote.",
+      "version": "0.1.0",
+      "author": "meltin",
+      "path": "search-repositories",
+      "permissions": [
+        "files:~/dev",
+        "files:~/Developer",
+        "files:~/src",
+        "files:~/Projects"
+      ],
+      "commands": [
+        {
+          "title": "Search Repositories",
+          "description": "The repositories under the folders set, by name or path."
+        }
+      ],
+      "icon": "search-repositories/icon.png"
     }
   ]
 }
