@@ -1,13 +1,13 @@
 #!/bin/sh
-# Arc's commands as a Ripcord extension, for Arc or Cra (which follows Arc's scripting, File menu
-# and Chromium history), as Ripcord's built-in has them (Sources/RipcordCore/ArcCommand.swift in
-# ripcordapp/ripcord): Open New Window, Open New Blank Window, Open New Incognito Window and
-# Search History. The same file sits in extensions/arc and extensions/cra; the browser is $1.
+# A Chromium browser's commands as a Ripcord extension, for Cra (which follows Arc's scripting and
+# File menu) or Google Chrome: Open New Window, Open New Blank Window (Cra), Open New Incognito
+# Window and Search History. The same file sits in extensions/cra and extensions/chrome; the
+# browser is $1, and each folder has its own window.applescript, as their scripting differs.
 # sh, osascript and sqlite3, which every Mac has.
 browser=$1
 command=$2
 case $browser in
-  arc) id=company.thebrowser.Browser name=Arc history="$HOME/Library/Application Support/Arc/User Data/Default/History" ;;
+  chrome) id=com.google.Chrome name="Google Chrome" history="$HOME/Library/Application Support/Google/Chrome/Default/History" ;;
   cra) id=dk.kildahl.cra name=Cra history="$HOME/Library/Application Support/Cra/Chromium/Default/History" ;;
   *) echo "unknown browser: $browser" >&2; exit 64 ;;
 esac
@@ -54,9 +54,9 @@ case $command in
     ;;
 
   new-blank-window)
-    # File › Blank Window, pressed through Accessibility as neither browser scripts it: Arc's item
-    # by its identifier, which stays whatever the language, Cra's by its title, as all its items
-    # share one identifier. Tried again until the menus are up, as they aren't just after launch.
+    # Cra's File › Blank Window, pressed through Accessibility as it isn't scripted: found by its
+    # title, as all Cra's items share one identifier. Tried again until the menus are up, as they
+    # aren't just after launch.
     errors=$(osascript -l JavaScript "$here/blank-window.js" "$id" "$name" 2>&1 >/dev/null) && exit 0
     # Its own message, without the script's path and osascript's error number around it.
     printf '%s\n' "$errors" | tail -1 | sed -e 's/.*Error: //' -e 's/ (-[0-9]*)$//' >&2

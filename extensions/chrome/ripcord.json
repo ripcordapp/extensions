@@ -1,0 +1,47 @@
+{
+  "apiVersion": 1,
+  "name": "chrome",
+  "title": "Google Chrome",
+  "description": "Open new windows in Google Chrome, incognito too, and search Chrome's history.",
+  "version": "0.1.0",
+  "author": "Ripcord",
+  "icon": "icon.png",
+  "app": "com.google.Chrome",
+  "permissions": [
+    "exec",
+    "files:~/Library/Application Support/Google/Chrome/Default/History"
+  ],
+  "commands": [
+    {
+      "name": "new-window",
+      "title": "Open New Window",
+      "description": "A new Chrome window.",
+      "mode": "run",
+      "run": "bin/browser chrome new-window",
+      "timeout": 10
+    },
+    {
+      "name": "new-incognito-window",
+      "title": "Open New Incognito Window",
+      "description": "An incognito window, opening the URL typed or searching Google for the text.",
+      "mode": "run",
+      "run": "bin/browser chrome new-incognito-window",
+      "arguments": [
+        {
+          "name": "url",
+          "type": "text",
+          "placeholder": "URL",
+          "optional": true
+        }
+      ],
+      "timeout": 10
+    },
+    {
+      "name": "search-history",
+      "title": "Search History",
+      "description": "The 5,000 pages visited last in Chrome, newest first.",
+      "mode": "list",
+      "run": "bin/browser chrome search-history"
+    }
+  ]
+}

@@ -2,38 +2,6 @@
   "format": 1,
   "extensions": [
     {
-      "name": "arc",
-      "title": "Arc",
-      "description": "Open new windows in Arc, its Spaces and incognito, and search Arc's history.",
-      "version": "0.1.2",
-      "author": "Ripcord",
-      "path": "extensions/arc",
-      "permissions": [
-        "exec",
-        "files:~/Library/Application Support/Arc/User Data/Default/History"
-      ],
-      "commands": [
-        {
-          "title": "Open New Window",
-          "description": "A new Arc window, showing the Space typed if any."
-        },
-        {
-          "title": "Open New Blank Window",
-          "description": "Arc's File › Blank Window, pressed through Accessibility."
-        },
-        {
-          "title": "Open New Incognito Window",
-          "description": "An incognito window, opening the URL typed or searching Google for the text."
-        },
-        {
-          "title": "Search History",
-          "description": "The 5,000 pages visited last in Arc, newest first."
-        }
-      ],
-      "app": "company.thebrowser.Browser",
-      "icon": "extensions/arc/icon.png"
-    },
-    {
       "name": "bookmarks",
       "title": "Bookmarks",
       "description": "Search the bookmarks kept in a Markdown file, as links under # headings.",
@@ -50,6 +18,34 @@
         }
       ],
       "icon": "extensions/bookmarks/icon.png"
+    },
+    {
+      "name": "chrome",
+      "title": "Google Chrome",
+      "description": "Open new windows in Google Chrome, incognito too, and search Chrome's history.",
+      "version": "0.1.0",
+      "author": "Ripcord",
+      "path": "extensions/chrome",
+      "permissions": [
+        "exec",
+        "files:~/Library/Application Support/Google/Chrome/Default/History"
+      ],
+      "commands": [
+        {
+          "title": "Open New Window",
+          "description": "A new Chrome window."
+        },
+        {
+          "title": "Open New Incognito Window",
+          "description": "An incognito window, opening the URL typed or searching Google for the text."
+        },
+        {
+          "title": "Search History",
+          "description": "The 5,000 pages visited last in Chrome, newest first."
+        }
+      ],
+      "app": "com.google.Chrome",
+      "icon": "extensions/chrome/icon.png"
     },
     {
       "name": "cleanshot",

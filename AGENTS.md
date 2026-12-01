@@ -81,11 +81,11 @@ A `list` command with an option:
 - `mode` is `list` or `run`. A command of another mode is left out.
 - `run` is the executable, relative to the folder, and its arguments, split at spaces.
 - `app` is optional, beside `icon`: the bundle identifier of the app the extension is for
-  (`"app": "company.thebrowser.Browser"` for Arc's commands). Ripcord's onboarding offers such an
+  (`"app": "com.google.Chrome"` for Chrome's commands). Ripcord's onboarding offers such an
   extension only on a Mac with that app; the Store lists it for everyone.
 - `keyword` is optional: a short word that finds the command in the root search.
 - `timeout` is optional: seconds the command may take to answer, up to 10; 2 when left out. Ask
-  for more only when it must wait on something slow, as Arc's window commands wait for Arc to start.
+  for more only when it must wait on something slow, as Cra's window commands wait for Cra to start.
 - `arguments` are fields beside the search bar: `text`, `password` or `dropdown` (with `data`).
   - A field sends what it shows, so one left alone sends `""`. A dropdown left alone also sends
     `""`, so pick your default yourself.
@@ -167,7 +167,7 @@ The panel closes before it runs. Answer one of these:
   (`./extensions/<name>/bin/<name>`), not with `sh`, which may be a newer shell of yours. bash 3.2
   misreads a here-document inside `$( … )` when its text holds an apostrophe or a parenthesis, and
   quietly does nothing: keep AppleScript or JavaScript in their own files beside the script (see
-  `extensions/arc/bin`).
+  `extensions/cra/bin`).
 - Write `${name}` rather than `$name` right before a non-ASCII character: in a UTF-8 locale bash 3.2
   reads `$name”` as one variable's name, and prints nothing for it.
 - AppleScript that uses an app's own terms (`window`, `space` …) compiles only with the app named
@@ -175,7 +175,7 @@ The panel closes before it runs. Answer one of these:
   (`osascript - "$text"`, read with `on run argv`), never inside the source.
 - To call a C function from JavaScript for Automation, such as Accessibility's, bind it with its
   types first: `ObjC.bindFunction('AXUIElementCopyAttributeValue', ['int', ['id', 'id', 'id*']])`
-  (see `extensions/arc/bin/blank-window.js`).
+  (see `extensions/cra/bin/blank-window.js`).
 - Ripcord's own macOS permissions (Accessibility, Automation) cover what its extensions run.
 - macOS's `awk` counts bytes, not characters. To count Japanese text, use JavaScript for
   Automation (see `extensions/dummy-text`).
@@ -285,4 +285,4 @@ to hold:
 | `dummy-text` | `paste` from a `run` command, counting characters in JavaScript for Automation |
 | `search-repositories` | walk folders fast, `open` in a chosen app, and test against a built tree |
 | `http-status-codes` | answer a fixed list from data in the script, with sections and a colored dot per row |
-| `arc`, `cra` | drive an app with AppleScript and Accessibility, ask for more time, read a SQLite file with `sqlite3`'s JSON, and share one `bin/` between two extensions |
+| `cra`, `chrome` | drive an app with AppleScript and Accessibility, ask for more time, read a SQLite file with `sqlite3`'s JSON, and share one script between two extensions |
