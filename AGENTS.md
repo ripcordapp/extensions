@@ -90,7 +90,8 @@ A `list` command with an option:
     `""`, so pick your default yourself.
   - A required field (`optional` left out) that's empty is asked for before the command runs.
 - `preferences` are optional: the extension's Options in Settings › Extensions. Their `type` is
-  `text` or `file`; both are a text field. Each command gets them as set there, or at their
+  `text` or `file`, both a text field, or `app`, a dropdown of the installed apps whose value is
+  the app's path (an older Ripcord draws it as a text field). Each command gets them as set there, or at their
   `default`, with `~` expanded.
 
 ## Running a command

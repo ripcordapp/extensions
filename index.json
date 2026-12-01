@@ -206,7 +206,7 @@
       "name": "search-repositories",
       "title": "Git Repos",
       "description": "Find the Git repositories on this Mac and open one in Finder, your editor or its remote.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": "meltin",
       "path": "extensions/search-repositories",
       "permissions": [
