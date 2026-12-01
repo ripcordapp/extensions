@@ -1,0 +1,115 @@
+#!/usr/bin/osascript -l JavaScript
+// Generate Dummy Text as a Ripcord extension: Japanese or English filler text of an exact length,
+// answered for Ripcord to paste into the app you were in. Built as the built-in builds it
+// (Sources/RipcordCore/DummyText.swift in ripcordapp/ripcord), which follows Raycast's Japanese
+// Lorem Ipsum Generator. JavaScript for Automation: every Mac has it, and it counts characters.
+ObjC.import('Foundation')
+
+// The most characters asked for, as Raycast's allows.
+const MAXIMUM = 10000
+
+// Word lists from Raycast's Japanese Lorem Ipsum Generator extension by seita1996, under the
+// MIT license in LICENSE-lipsum.txt.
+const japaneseNouns = ["私", "彼", "彼女", "人", "子供", "学生", "先生", "友達", "家族", "会社", "学校", "社会", "国", "世界", "時間", "場所", "言葉", "気持ち", "考え", "仕事", "生活", "問題", "方法", "意味", "関係", "状況", "経験", "結果", "技術", "情報", "研究", "開発", "文化", "教育", "環境", "歴史", "未来", "現実", "自然", "動物", "季節", "天気", "道具", "音楽", "映画", "本", "料理", "旅行", "電話", "車"]
+const japaneseVerbs = ["する", "ある", "いる", "なる", "見る", "行く", "来る", "思う", "言う", "書く", "読む", "食べる", "飲む", "話す", "聞く", "考える", "感じる", "使う", "作る", "始める", "終わる", "続ける", "変わる", "変える", "助ける", "教える", "学ぶ", "知る", "出る", "入る", "帰る", "歩く", "走る", "休む", "寝る", "起きる", "出来る", "分かる", "持つ", "買う", "売る", "待つ", "会う", "遊ぶ", "働く", "住む", "生きる", "死ぬ", "送る", "受ける"]
+const japaneseAdjectives = ["良い", "悪い", "大きい", "小さい", "新しい", "古い", "多い", "少ない", "高い", "低い", "長い", "短い", "強い", "弱い", "難しい", "簡単", "忙しい", "暇", "楽しい", "嬉しい", "悲しい", "寂しい", "面白い", "つまらない", "綺麗", "不思議", "素晴らしい", "美しい", "醜い", "明るい", "暗い", "早い", "遅い", "速い", "熱い", "冷たい", "甘い", "辛い", "苦い"]
+const japaneseAdverbs = ["とても", "非常に", "本当に", "かなり", "少し", "ちょっと", "全く", "特に", "やはり", "確かに", "実は", "もちろん", "必ず", "例えば", "たぶん", "恐らく", "多分", "時々", "常に", "すぐに", "既に", "早く", "ゆっくり", "今", "今日", "明日", "昨日", "前", "後", "最近"]
+const japaneseParticles = ["は", "が", "を", "に", "へ", "で", "と", "から", "まで", "の", "や", "か", "より", "ね", "よ", "も", "な", "ば", "さ", "し"]
+const japaneseSentenceEndings = ["です", "ます", "でした", "ました", "でしょう", "ましょう", "だ", "だった", "だろう", "ではない", "ません", "ではなかった", "ませんでした", "ではないでしょう", "ないでしょう"]
+const japaneseConjunctions = ["そして", "しかし", "または", "なぜなら", "それから", "それに", "だから", "でも", "また", "ところで", "一方", "実際", "つまり", "それで", "ですから", "ただし", "そうすると", "その結果", "確かに", "例えば"]
+const englishWords = ["a", "an", "the", "to", "of", "in", "is", "it", "on", "at", "by", "as", "or", "and", "but", "about", "after", "again", "along", "also", "asked", "away", "back", "been", "being", "below", "between", "beyond", "both", "color", "could", "design", "each", "early", "ever", "every", "field", "first", "found", "from", "great", "group", "have", "house", "idea", "image", "into", "know", "large", "later", "less", "light", "like", "line", "made", "make", "many", "might", "more", "most", "move", "much", "must", "name", "never", "next", "often", "only", "open", "over", "part", "place", "point", "power", "right", "same", "seen", "side", "since", "small", "some", "sound", "still", "study", "such", "take", "than", "that", "their", "them", "then", "there", "these", "they", "thing", "think", "this", "those", "three", "time", "under", "very", "water", "way", "well", "were", "what", "when", "where", "which", "while", "who", "will", "with", "work", "world", "would", "year", "your", "another", "because", "building", "business", "children", "community", "computer", "consider", "continue", "creative", "cultural", "different", "discover", "education", "everyone", "experience", "following", "government", "important", "including", "information", "knowledge", "learning", "material", "national", "necessary", "original", "personal", "possible", "practice", "question", "research", "resource", "something", "sometimes", "structure", "together", "understand"]
+const englishStarters = ["The", "A", "In", "When", "If", "Although", "While", "Since", "Because", "As", "After", "Before", "However", "Therefore", "Consequently", "Nevertheless", "Moreover", "Furthermore"]
+
+const pick = (list, first) => list[Math.floor(Math.random() * (first ?? list.length))]
+
+// The length typed in the field: 1 when it's empty or not a number, as Raycast's, and within
+// 0…10,000.
+function lengthFrom(text) {
+  const trimmed = String(text).trim()
+  if (!/^[+-]?\d+$/.test(trimmed)) return 1
+  return Math.min(Math.max(parseInt(trimmed, 10), 0), MAXIMUM)
+}
+
+function japanese(length) {
+  // Raycast's five sentence shapes: the first five particles are は が を に へ, and the first
+  // five endings suit adjectives.
+  function sentence() {
+    switch (Math.floor(Math.random() * 5)) {
+      case 0:
+        return pick(japaneseNouns) + pick(japaneseParticles, 5) + pick(japaneseVerbs) +
+          pick(japaneseSentenceEndings)
+      case 1:
+        return pick(japaneseNouns) + 'は' + pick(japaneseAdjectives) +
+          pick(japaneseSentenceEndings, 5)
+      case 2:
+        return pick(japaneseAdverbs) + pick(japaneseVerbs) + pick(japaneseSentenceEndings)
+      case 3:
+        return pick(japaneseNouns) + pick(japaneseParticles, 5) + pick(japaneseNouns) +
+          pick(japaneseParticles, 5) + pick(japaneseVerbs) + pick(japaneseSentenceEndings)
+      default:
+        return pick(japaneseAdverbs) + pick(japaneseAdjectives) + pick(japaneseNouns) + 'は' +
+          pick(japaneseSentenceEndings, 5)
+    }
+  }
+  const punctuation = ['。', '。', '。', '。', '？', '！', '、', '、', '、']
+  const sentenceEnds = '。！？'
+  let result = ''
+  while (result.length < length) {
+    const last = result.slice(-1)
+    const startsSentence = last === '' || sentenceEnds.includes(last)
+    // After 、 a sentence goes on with a conjunction, set off by a full-width space.
+    let phrase =
+      (startsSentence ? sentence() : pick(japaneseConjunctions) + sentence()) + pick(punctuation)
+    if (!startsSentence) phrase = '　' + phrase
+    if (result.length + phrase.length > length) {
+      result += phrase.slice(0, length - result.length)
+      break
+    }
+    result += phrase
+  }
+  // A cut-off sentence ends with 。 rather than mid-word, once there's room for one.
+  if (result.length > 5 && !sentenceEnds.includes(result.slice(-1))) {
+    result = result.slice(0, -1) + '。'
+  }
+  return result
+}
+
+function english(length) {
+  let result = ''
+  let sentence = pick(englishStarters) + ' '
+  let words = 0
+  while (result.length < length) {
+    sentence += pick(englishWords)
+    words += 1
+    if ((words > 5 && Math.random() < 0.2) || words > 15) {
+      // Raycast's means to end on . ? or ! and pause on , ; or :; its indexes pick only periods,
+      // so a sentence ends with one mostly, as there.
+      sentence += pick(['.', '.', '.', '.', '?', '!']) + ' '
+      words = 0
+      if (result.length + sentence.length > length) {
+        result += sentence.slice(0, length - result.length)
+        break
+      }
+      result += sentence
+      sentence = pick(englishStarters) + ' '
+    } else {
+      sentence += Math.random() < 0.15 ? pick([',', ';', ':']) + ' ' : ' '
+      if (result.length + sentence.length > length) {
+        result += sentence.slice(0, length - result.length)
+        break
+      }
+    }
+  }
+  return result.slice(0, length)
+}
+
+// Every word above is one UTF-16 unit a character, so JavaScript's lengths are characters.
+function run() {
+  const data = $.NSFileHandle.fileHandleWithStandardInput.readDataToEndOfFile
+  const request = JSON.parse($.NSString.alloc.initWithDataEncoding(data, $.NSUTF8StringEncoding).js)
+  const fields = request.arguments || {}
+  const length = lengthFrom(fields.length ?? '')
+  // Left alone, the dropdown sends ""; Japanese, as the built-in's default.
+  const text = fields.language === 'en' ? english(length) : japanese(length)
+  return JSON.stringify({ paste: text })
+}
