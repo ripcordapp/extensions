@@ -128,7 +128,12 @@
       "version": "0.1.0",
       "author": "meltin",
       "path": "search-repositories",
-      "permissions": [],
+      "permissions": [
+        "files:~/dev",
+        "files:~/Developer",
+        "files:~/src",
+        "files:~/Projects"
+      ],
       "commands": [
         {
           "title": "Search Repositories",

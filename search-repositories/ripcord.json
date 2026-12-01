@@ -6,7 +6,7 @@
   "version": "0.1.0",
   "author": "meltin",
   "icon": "icon.png",
-  "permissions": [],
+  "permissions": ["files:~/dev", "files:~/Developer", "files:~/src", "files:~/Projects"],
   "preferences": [
     { "name": "folders", "type": "text", "title": "Folders",
       "description": "Where to look, comma-separated.",
