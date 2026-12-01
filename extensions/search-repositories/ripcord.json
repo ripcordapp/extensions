@@ -3,7 +3,7 @@
   "name": "search-repositories",
   "title": "Git Repos",
   "description": "Find the Git repositories on this Mac and open one in Finder, your editor or its remote.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "meltin",
   "icon": "icon.png",
   "permissions": ["files:~/dev", "files:~/Developer", "files:~/src", "files:~/Projects"],
@@ -13,9 +13,9 @@
       "default": "~/dev, ~/Developer, ~/src, ~/Projects" },
     { "name": "depth", "type": "text", "title": "Depth",
       "description": "How many folders down a repository may sit.", "default": "3" },
-    { "name": "open-with", "type": "file", "title": "Open With",
+    { "name": "open-with", "type": "app", "title": "Open With",
       "description": "The app Return opens a repository in; Finder when empty.", "default": "" },
-    { "name": "open-with-alternate", "type": "file", "title": "Open With (⌘↵)",
+    { "name": "open-with-alternate", "type": "app", "title": "Open With (⌘↵)",
       "description": "The app ⌘Return opens a repository in.", "default": "" }
   ],
   "commands": [
