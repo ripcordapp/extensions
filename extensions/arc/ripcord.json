@@ -3,9 +3,10 @@
   "name": "arc",
   "title": "Arc",
   "description": "Open new windows in Arc, its Spaces and incognito, and search Arc's history.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "meltin",
   "icon": "icon.png",
+  "app": "company.thebrowser.Browser",
   "permissions": [
     "exec",
     "files:~/Library/Application Support/Arc/User Data/Default/History"
