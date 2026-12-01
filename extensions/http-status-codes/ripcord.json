@@ -1,0 +1,15 @@
+{
+  "apiVersion": 1,
+  "name": "http-status-codes",
+  "title": "HTTP Status Codes",
+  "description": "Look up an HTTP status code by its number or name, and open its page on MDN.",
+  "version": "0.1.0",
+  "author": "meltin",
+  "icon": "icon.png",
+  "permissions": [],
+  "commands": [
+    { "name": "search", "title": "HTTP Status Codes", "keyword": "http",
+      "description": "Every status code under its class, with what it means.",
+      "mode": "list", "run": "bin/http-status-codes" }
+  ]
+}

@@ -127,6 +127,9 @@ answer them all and ignore `query`.
 - An item needs `id` (unique in the answer; it keeps the selection) and `title`. `subtitle`,
   `keywords` and `tags` (small pills at the row's end) are optional.
 - A section's `title` is optional; without one it takes the extension's title.
+- An item's `"icon": {"dot": "blue"}` draws a filled dot in that color in place of the extension's
+  icon: blue, green, yellow, orange, red, purple, pink or gray. Use it to mark a row's kind, as
+  `extensions/http-status-codes` marks each code's class.
 - `open` takes any URL with a scheme (`https:`, `mailto:`, `x-apple.systempreferences:` …) or a
   path (`/…` or `~/…`). With `app`, an app's path, it opens there.
 - `copy` copies `text`.
@@ -270,4 +273,5 @@ to hold:
 | `cleanshot` | answer nothing from many `run` commands, opening a URL scheme, with dropdown fields |
 | `dummy-text` | `paste` from a `run` command, counting characters in JavaScript for Automation |
 | `search-repositories` | walk folders fast, `open` in a chosen app, and test against a built tree |
+| `http-status-codes` | answer a fixed list from data in the script, with sections and a colored dot per row |
 | `arc`, `cra` | drive an app with AppleScript and Accessibility, ask for more time, read a SQLite file with `sqlite3`'s JSON, and share one `bin/` between two extensions |
