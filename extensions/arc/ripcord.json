@@ -3,8 +3,8 @@
   "name": "arc",
   "title": "Arc",
   "description": "Open new windows in Arc, its Spaces and incognito, and search Arc's history.",
-  "version": "0.1.1",
-  "author": "meltin",
+  "version": "0.1.2",
+  "author": "Ripcord",
   "icon": "icon.png",
   "app": "company.thebrowser.Browser",
   "permissions": [

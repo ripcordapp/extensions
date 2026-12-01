@@ -25,7 +25,7 @@ awk -F '\t' '
       (first ? "" : ","), json($1), json($1), json($2), json($3), json(color[class])
     printf "{\"title\":\"Open in Browser\",\"type\":\"open\",\"target\":%s},", json(page)
     printf "{\"title\":\"Copy Code\",\"type\":\"copy\",\"text\":%s},", json($1)
-    printf "{\"title\":\"Copy Name\",\"type\":\"copy\",\"text\":%s}]}", json($2)
+    printf "{\"title\":\"Copy Name\",\"type\":\"copy\",\"text\":%s,\"shortcut\":\"cmd+opt+c\"}]}", json($2)
     first = 0
   }
   END { print "]}]}" }

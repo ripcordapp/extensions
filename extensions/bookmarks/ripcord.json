@@ -3,8 +3,8 @@
   "name": "bookmarks",
   "title": "Bookmarks",
   "description": "Search the bookmarks kept in a Markdown file, as links under # headings.",
-  "version": "0.1.0",
-  "author": "meltin",
+  "version": "0.1.1",
+  "author": "Ripcord",
   "icon": "icon.png",
   "permissions": ["files:~/.config/ripcord/bookmarks.md"],
   "preferences": [

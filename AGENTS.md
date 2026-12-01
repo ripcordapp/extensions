@@ -76,7 +76,8 @@ A `list` command with an option:
 - Required: `apiVersion` (1), `name`, `title`, `commands`, and in each command `name`, `title`,
   `mode` and `run`. Give the rest too, as the examples do: the Store and Settings show them.
 - `version` starts at `0.1.0`. Raise it with each change, so the Store offers it as an update.
-- `author` is the GitHub username of whoever the extension is for.
+- `author` is the GitHub username of whoever wrote it. `Ripcord` is kept for the extensions
+  Ripcord's own maintainers keep: the Store shows those as "Official".
 - `mode` is `list` or `run`. A command of another mode is left out.
 - `run` is the executable, relative to the folder, and its arguments, split at spaces.
 - `app` is optional, beside `icon`: the bundle identifier of the app the extension is for
@@ -138,6 +139,12 @@ answer them all and ignore `query`.
   path (`/…` or `~/…`). With `app`, an app's path, it opens there.
 - `copy` copies `text`.
 - No other action type runs yet. A row whose actions all have other types is left out.
+- An action may give a `shortcut`, as `"cmd+shift+c"` (modifiers `ctrl`, `opt`, `shift`, `cmd`,
+  then one key; ⌘ or ⌃ must be among them). It shows in the ⌘K menu and runs from the list. The
+  first action is always Return's; the second is ⌘Return's unless it gives its own. Use the keys
+  Raycast's command of the same kind uses (Copy URL ⇧⌘C, Copy Title ⌥⌘C in a browser's history).
+- While something is typed, Ripcord keeps the rows whose title, subtitle or keywords match and
+  puts the best match first; answer the rows in the order to show with nothing typed.
 - The first action is Return and the second ⌘Return. The rest are in ⌘K, without keys.
 - Action titles are shown as given. Name what happens: "Open in Browser", "Copy URL".
 

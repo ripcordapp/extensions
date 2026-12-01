@@ -5,8 +5,8 @@
       "name": "arc",
       "title": "Arc",
       "description": "Open new windows in Arc, its Spaces and incognito, and search Arc's history.",
-      "version": "0.1.1",
-      "author": "meltin",
+      "version": "0.1.2",
+      "author": "Ripcord",
       "path": "extensions/arc",
       "permissions": [
         "exec",
@@ -37,8 +37,8 @@
       "name": "bookmarks",
       "title": "Bookmarks",
       "description": "Search the bookmarks kept in a Markdown file, as links under # headings.",
-      "version": "0.1.0",
-      "author": "meltin",
+      "version": "0.1.1",
+      "author": "Ripcord",
       "path": "extensions/bookmarks",
       "permissions": [
         "files:~/.config/ripcord/bookmarks.md"
@@ -55,8 +55,8 @@
       "name": "cleanshot",
       "title": "CleanShot X",
       "description": "Capture, record and annotate with CleanShot X, through its URL scheme.",
-      "version": "0.1.1",
-      "author": "meltin",
+      "version": "0.1.2",
+      "author": "Ripcord",
       "path": "extensions/cleanshot",
       "permissions": [
         "exec"
@@ -142,8 +142,8 @@
       "name": "cra",
       "title": "Cra",
       "description": "Open new windows in Cra, the Arc-like browser, and search Cra's history.",
-      "version": "0.1.1",
-      "author": "meltin",
+      "version": "0.1.2",
+      "author": "Ripcord",
       "path": "extensions/cra",
       "permissions": [
         "exec",
@@ -174,8 +174,8 @@
       "name": "dummy-text",
       "title": "Dummy Text",
       "description": "Paste Japanese or English filler text of an exact length into the app you were in.",
-      "version": "0.1.0",
-      "author": "meltin",
+      "version": "0.1.1",
+      "author": "Ripcord",
       "path": "extensions/dummy-text",
       "permissions": [],
       "commands": [
@@ -190,8 +190,8 @@
       "name": "http-status-codes",
       "title": "HTTP Status Codes",
       "description": "Look up an HTTP status code by its number or name, and open its page on MDN.",
-      "version": "0.1.0",
-      "author": "meltin",
+      "version": "0.1.1",
+      "author": "Ripcord",
       "path": "extensions/http-status-codes",
       "permissions": [],
       "commands": [
@@ -206,8 +206,8 @@
       "name": "search-repositories",
       "title": "Git Repos",
       "description": "Find the Git repositories on this Mac and open one in Finder, your editor or its remote.",
-      "version": "0.1.1",
-      "author": "meltin",
+      "version": "0.1.2",
+      "author": "Ripcord",
       "path": "extensions/search-repositories",
       "permissions": [
         "files:~/dev",

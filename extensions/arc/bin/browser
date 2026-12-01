@@ -83,11 +83,11 @@ case $command in
           CASE WHEN instr(place, ':') > 0 THEN substr(place, 1, instr(place, ':') - 1) ELSE place END AS host
         FROM hosts
       )
-      SELECT json_object('id', url, 'title', title, 'subtitle', host, 'actions', json_array(
+      SELECT json_object('id', url, 'title', title, 'subtitle', host, 'keywords', json_array(url), 'actions', json_array(
           json_object('title', 'Open in $name', 'type', 'open', 'target', url, 'app', nullif('$app', '')),
-          json_object('title', 'Copy URL', 'type', 'copy', 'text', url),
-          json_object('title', 'Copy Title', 'type', 'copy', 'text', title),
-          json_object('title', 'Copy as Markdown', 'type', 'copy', 'text', '[' || title || '](' || url || ')')))
+          json_object('title', 'Copy URL', 'type', 'copy', 'text', url, 'shortcut', 'cmd+shift+c'),
+          json_object('title', 'Copy Title', 'type', 'copy', 'text', title, 'shortcut', 'cmd+opt+c'),
+          json_object('title', 'Copy as Markdown', 'type', 'copy', 'text', '[' || title || '](' || url || ')', 'shortcut', 'cmd+opt+shift+c')))
       FROM rows ORDER BY last_visit_time DESC;"
     # One row a line, in the query's order (JSON escapes any newline), joined into the answer.
     answer() { printf '{"sections":[{"title":"History","items":['; paste -sd , - | tr -d '\n'; printf ']}]}\n'; }

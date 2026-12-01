@@ -52,8 +52,8 @@ function emit(title, url, description,    subtitle) {
   # The URL as a keyword, so typing part of it finds the bookmark, as the built-in does.
   printf "%s{\"id\":\"%d\",\"title\":%s,\"subtitle\":%s,\"keywords\":[%s],\"actions\":[", (first ? "" : ","), NR, json(title), json(subtitle), json(url)
   printf "{\"title\":\"Open in Browser\",\"type\":\"open\",\"target\":%s},", json(url)
-  printf "{\"title\":\"Copy URL\",\"type\":\"copy\",\"text\":%s},", json(url)
-  printf "{\"title\":\"Copy Title\",\"type\":\"copy\",\"text\":%s}]}", json(title)
+  printf "{\"title\":\"Copy URL\",\"type\":\"copy\",\"text\":%s,\"shortcut\":\"cmd+c\"},", json(url)
+  printf "{\"title\":\"Copy Title\",\"type\":\"copy\",\"text\":%s,\"shortcut\":\"cmd+shift+c\"}]}", json(title)
   first = 0
 }
 function bookmark(t,    item, rest, title, i, c, depth, end, target, after, description) {

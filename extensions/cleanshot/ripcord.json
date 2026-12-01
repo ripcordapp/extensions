@@ -3,8 +3,8 @@
   "name": "cleanshot",
   "title": "CleanShot X",
   "description": "Capture, record and annotate with CleanShot X, through its URL scheme.",
-  "version": "0.1.1",
-  "author": "meltin",
+  "version": "0.1.2",
+  "author": "Ripcord",
   "icon": "icon.png",
   "app": "pl.maketheweb.cleanshotx",
   "permissions": [

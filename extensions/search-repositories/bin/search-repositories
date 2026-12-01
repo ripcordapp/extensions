@@ -93,7 +93,7 @@ done | awk -F '\t' -v home="$HOME" -v open_with="$open_with" -v open_alternate="
     if (open_alternate != "") actions = actions "," open_action("Open in " app_name(open_alternate), path, open_alternate)
     page = origin_page($3)
     if (page != "") actions = actions "," open_action(page ~ /^https:\/\/github\.com\// ? "Open on GitHub" : "Open Remote", page, "")
-    actions = actions ",{\"title\":\"Copy Path\",\"type\":\"copy\",\"text\":" json(path) "}"
+    actions = actions ",{\"title\":\"Copy Path\",\"type\":\"copy\",\"text\":" json(path) ",\"shortcut\":\"cmd+.\"}"
     printf "%s{\"id\":%s,\"title\":%s,\"subtitle\":%s,\"actions\":[%s]}", (count++ ? "," : ""), json(path), json(name), json(shown), actions
   }
   END { print "]}]}" }
