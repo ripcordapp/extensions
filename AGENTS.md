@@ -1,0 +1,253 @@
+# Writing a Ripcord extension
+
+This file is for whoever writes an extension here, an agent or a person. It holds everything
+Ripcord runs today, so an agent can make one from it alone. Ripcord's
+[design doc](https://github.com/ripcordapp/ripcord/blob/main/docs/design/extensions.md) also
+describes modes and actions that are still to come; this file lists only what works now.
+
+## What an extension is
+
+A folder, `extensions/<name>/`, which the Store copies whole to `~/.config/ripcord/extensions/<name>/`:
+
+```
+extensions/<name>/
+  ripcord.json     the manifest
+  bin/<name>       the executable its commands run
+  icon.png         128 × 128
+  README.md        what it does, and where its icon came from
+```
+
+- `<name>` is lowercase letters, digits and hyphens, and the folder has the name its manifest gives.
+- Everything in the folder reaches the user's Mac, so tests and notes go elsewhere (`tests/`).
+- Start from the extension that's closest to yours (see the table at the end).
+
+## ripcord.json
+
+A `run` command with fields:
+
+```json
+{
+  "apiVersion": 1,
+  "name": "dummy-text",
+  "title": "Dummy Text",
+  "description": "Paste Japanese or English filler text of an exact length into the app you were in.",
+  "version": "0.1.0",
+  "author": "meltin",
+  "icon": "icon.png",
+  "permissions": [],
+  "commands": [
+    { "name": "generate", "title": "Generate Dummy Text",
+      "description": "As many characters as the field says, in the language chosen.",
+      "mode": "run", "run": "bin/dummy-text",
+      "arguments": [
+        { "name": "length", "type": "text", "placeholder": "Number of characters", "optional": true },
+        { "name": "language", "type": "dropdown", "placeholder": "Language", "optional": true,
+          "data": [{ "title": "Japanese", "value": "ja" }, { "title": "English", "value": "en" }] }
+      ] }
+  ]
+}
+```
+
+A `list` command with an option:
+
+```json
+{
+  "apiVersion": 1,
+  "name": "bookmarks",
+  "title": "Bookmarks",
+  "description": "Search the bookmarks kept in a Markdown file, as links under # headings.",
+  "version": "0.1.0",
+  "author": "meltin",
+  "icon": "icon.png",
+  "permissions": ["files:~/.config/ripcord/bookmarks.md"],
+  "preferences": [
+    { "name": "file", "type": "file", "title": "Bookmarks File",
+      "description": "One “- [Title](URL)” per line under “# Group” headings.",
+      "default": "~/.config/ripcord/bookmarks.md" }
+  ],
+  "commands": [
+    { "name": "search", "title": "Search Bookmarks", "keyword": "book",
+      "description": "Find a bookmark by its title, address or description.",
+      "mode": "list", "run": "bin/bookmarks" }
+  ]
+}
+```
+
+- Required: `apiVersion` (1), `name`, `title`, `commands`, and in each command `name`, `title`,
+  `mode` and `run`. Give the rest too, as the examples do: the Store and Settings show them.
+- `version` starts at `0.1.0`. Raise it with each change, so the Store offers it as an update.
+- `author` is the GitHub username of whoever the extension is for.
+- `mode` is `list` or `run`. A command of another mode is left out.
+- `run` is the executable, relative to the folder, and its arguments, split at spaces.
+- `keyword` is optional: a short word that finds the command in the root search.
+- `arguments` are fields beside the search bar: `text`, `password` or `dropdown` (with `data`).
+  - A field sends what it shows, so one left alone sends `""`. A dropdown left alone also sends
+    `""`, so pick your default yourself.
+  - A required field (`optional` left out) that's empty is asked for before the command runs.
+- `preferences` are optional: the extension's Options in Settings › Extensions. Their `type` is
+  `text` or `file`; both are a text field. Each command gets them as set there, or at their
+  `default`, with `~` expanded.
+
+## Running a command
+
+Ripcord starts the executable with the extension's folder as its working folder, and writes one
+line of JSON, its keys sorted, to its stdin:
+
+```json
+{"apiVersion":1,"arguments":{"language":"","length":"40"},"command":"generate","preferences":{},"query":""}
+```
+
+- A command that needs nothing from the request may leave stdin unread.
+- PATH is the user's login shell's. `RIPCORD_EXTENSION` holds the extension's name.
+- It has **2 seconds** to answer on stdout. Later, Ripcord shows "It didn't answer in time".
+- Exit with a non-zero status to fail. Ripcord shows the last line written to stderr.
+
+### A `list` command
+
+Answer the rows. Ripcord filters them as the user types, by title, subtitle and keywords, so
+answer them all and ignore `query`.
+
+```json
+{ "sections": [
+  { "title": "Work", "items": [
+    { "id": "gh", "title": "GitHub", "subtitle": "github.com", "keywords": ["code"], "tags": ["dev"],
+      "actions": [
+        { "title": "Open in Browser", "type": "open", "target": "https://github.com" },
+        { "title": "Open in Visual Studio Code", "type": "open", "target": "~/dev/ripcord",
+          "app": "/Applications/Visual Studio Code.app" },
+        { "title": "Copy URL", "type": "copy", "text": "https://github.com" }
+      ] }
+  ] }
+] }
+```
+
+- An item needs `id` (unique in the answer; it keeps the selection) and `title`. `subtitle`,
+  `keywords` and `tags` (small pills at the row's end) are optional.
+- A section's `title` is optional; without one it takes the extension's title.
+- `open` takes any URL with a scheme (`https:`, `mailto:`, `x-apple.systempreferences:` …) or a
+  path (`/…` or `~/…`). With `app`, an app's path, it opens there.
+- `copy` copies `text`.
+- No other action type runs yet. A row whose actions all have other types is left out.
+- The first action is Return and the second ⌘Return. The rest are in ⌘K, without keys.
+- Action titles are shown as given. Name what happens: "Open in Browser", "Copy URL".
+
+### A `run` command
+
+The panel closes before it runs. Answer one of these:
+
+- nothing;
+- `{"hud": "Copied"}`, a line shown over the screen;
+- `{"paste": "text"}`, pasted into the app the user was in (the clipboard is put back after);
+- both keys at once.
+
+## Writing the executable
+
+- Use only what every Mac has: `sh`, `sed`, `awk`, `find`, the tools in `/usr/bin`, and
+  JavaScript for Automation (`#!/usr/bin/osascript -l JavaScript`). Don't use Python, Node or
+  Homebrew in an extension; a Mac without the developer tools has none of them. (This
+  repository's own scripts use Python; they run only here and in CI.)
+- macOS's `awk` counts bytes, not characters. To count Japanese text, use JavaScript for
+  Automation (see `extensions/dummy-text`).
+- Read the request:
+  - in sh, a flat string value can be read with `sed`, as `extensions/cleanshot` reads its field;
+  - anything more needs JavaScript for Automation and `JSON.parse`.
+- Escape every value you write as JSON: `\`, `"`, tabs and newlines. `extensions/bookmarks` and
+  `extensions/search-repositories` each have an awk `json()` function to copy.
+- A list must answer in well under 2 seconds on a real Mac. Walk folders with `find`, not a loop
+  per folder (see `extensions/search-repositories`).
+- Don't rely on the working folder in a way the tests can't see: `tests/run.sh` runs from the
+  repository's root.
+- Make the executable executable: `chmod 755 bin/<name>`.
+
+## Permissions
+
+Declare what the extension does. They are shown before it's installed. Ripcord doesn't enforce
+them, so be honest and complete.
+
+| Permission | Declare it when |
+| --- | --- |
+| `exec` | it starts a program that acts outside the extension: `open`, `osascript` driving an app, `pbcopy` |
+| `network` | it talks to the internet |
+| `files:<path>` | it reads or writes that file or folder; one for each default an option names |
+| `clipboard` | it runs `ripcord clipboard` |
+
+- Reading its own input with `sed`, `awk` or `find` isn't `exec`.
+- Opening, copying and pasting through Ripcord's actions and answers need no permission.
+
+## Icon
+
+- `icon.png` is 128 × 128 pixels, with a transparent background around the shape, as the others.
+- Make it with what macOS has: draw it in JavaScript for Automation with AppKit, into an
+  `NSBitmapImageRep` of 128 × 128 (not `NSImage.lockFocus`, which doubles on a Retina screen), made
+  current with `NSGraphicsContext.setCurrentContext(…)`. Assigning `currentContext` does nothing.
+- Then look at the PNG. A blank image still passes a size check.
+- Don't redraw Apple's artwork or use SF Symbols. [Tabler Icons](https://tabler.io/icons) (MIT) are
+  fine, credited as below.
+
+## README.md
+
+Follow the others:
+
+1. a title and what it does, in a paragraph;
+2. what it's written in, and that it needs nothing installed;
+3. the install section (from the Store, or `ln -s` to work on it);
+4. where its icon and anything else from elsewhere came from.
+
+If something comes from someone else's work, put its license beside it as `LICENSE-<what>.txt` and
+name the author in the README (see `extensions/dummy-text`). An icon you drew for it needs no
+license file; say so in the README.
+
+## Tests
+
+Each case is a folder, `tests/cases/<case>/`, holding:
+
+- `command`: the executable and its arguments, from the repository's root;
+- `request.json`: what Ripcord writes on its stdin, with `$CASE` standing for the case's folder;
+- `expected`: its answer, byte for byte, trailing newline included;
+- any files the request names through `$CASE` (see `tests/cases/bookmarks/`).
+
+`sh tests/run.sh` runs them all:
+
+- PATH is only `tests/bin:/usr/bin:/bin`, not a login shell's.
+- stderr is part of the answer, so a warning breaks the comparison.
+- `tests/bin/open` prints what it would open instead of opening it.
+- A `list` answer's actions are only compared, never run.
+
+Make `expected` by running the case as `run.sh` does, then read it:
+
+```sh
+sed "s|\$CASE|$PWD/tests/cases/<case>|g" tests/cases/<case>/request.json |
+  PATH="$PWD/tests/bin:/usr/bin:/bin" extensions/<name>/bin/<name> > tests/cases/<case>/expected 2>&1
+```
+
+When the answer can't be byte-exact, make `command` a script under `tests/` that prints what has
+to hold:
+
+- random output: `tests/dummy-text-lengths.sh` prints lengths;
+- a folder tree, which git can't keep (git won't keep a `.git` folder):
+  `tests/search-repositories.sh` builds one in a temporary folder.
+
+## Before opening a pull request
+
+1. `python3 scripts/build-index.py` writes `index.json` again, and
+   `python3 scripts/build-index.py --check` passes. CI runs the check.
+2. `sh tests/run.sh` passes.
+3. Try the executable alone: `echo '{"arguments":{},"preferences":{}}' | extensions/<name>/bin/<name>`.
+4. Try it in Ripcord, if it's running on this Mac. Link the folder in, so Ripcord reads your copy
+   as you edit it:
+
+   ```sh
+   mkdir -p ~/.config/ripcord/extensions
+   ln -s "$PWD/extensions/<name>" ~/.config/ripcord/extensions/<name>
+   ```
+
+   Or copy it in, as the Store would: `ripcord ext install extensions/<name>`.
+
+## The extensions here, as examples
+
+| Extension | Shows how to |
+| --- | --- |
+| `bookmarks` | read a file named by an option, and answer a `list` with sections, in sh and awk |
+| `cleanshot` | answer nothing from many `run` commands, opening a URL scheme, with dropdown fields |
+| `dummy-text` | `paste` from a `run` command, counting characters in JavaScript for Automation |
+| `search-repositories` | walk folders fast, `open` in a chosen app, and test against a built tree |
