@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes index.json, the list Ripcord's Store reads, from each folder's ripcord.json.
+"""Writes index.json, the list Ripcord's Store reads, from each extensions/<name>/ripcord.json.
 
 With --check it writes nothing and fails when index.json isn't what it would write, so CI
 catches a manifest changed without the index.
@@ -16,10 +16,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 def entry(manifest_path):
     folder = manifest_path.parent.name
+    path = f"extensions/{folder}"
     manifest = json.loads(manifest_path.read_text())
     name = manifest["name"]
     if name != folder:
-        sys.exit(f"{folder}/ripcord.json names it {name!r}; the folder must have its name")
+        sys.exit(f"{path}/ripcord.json names it {name!r}; the folder must have its name")
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name):
         sys.exit(f"{name}: a name is lowercase letters, digits and hyphens")
     item = {
@@ -28,7 +29,7 @@ def entry(manifest_path):
         "description": manifest.get("description", ""),
         "version": manifest.get("version", ""),
         "author": manifest.get("author", ""),
-        "path": folder,
+        "path": path,
         "permissions": manifest.get("permissions", []),
         "commands": [
             {"title": command["title"], "description": command.get("description", "")}
@@ -36,12 +37,12 @@ def entry(manifest_path):
         ],
     }
     if manifest.get("icon"):
-        item["icon"] = f"{folder}/{manifest['icon']}"
+        item["icon"] = f"{path}/{manifest['icon']}"
     return item
 
 
 def main():
-    entries = [entry(path) for path in sorted(ROOT.glob("*/ripcord.json"))]
+    entries = [entry(path) for path in sorted(ROOT.glob("extensions/*/ripcord.json"))]
     text = json.dumps({"format": FORMAT, "extensions": entries}, indent=2, ensure_ascii=False)
     text += "\n"
     index = ROOT / "index.json"

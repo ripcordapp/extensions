@@ -7,7 +7,7 @@
       "description": "Search the bookmarks kept in a Markdown file, as links under # headings.",
       "version": "0.1.0",
       "author": "meltin",
-      "path": "bookmarks",
+      "path": "extensions/bookmarks",
       "permissions": [
         "files:~/.config/ripcord/bookmarks.md"
       ],
@@ -17,7 +17,7 @@
           "description": "Find a bookmark by its title, address or description."
         }
       ],
-      "icon": "bookmarks/icon.png"
+      "icon": "extensions/bookmarks/icon.png"
     },
     {
       "name": "cleanshot",
@@ -25,7 +25,7 @@
       "description": "Capture, record and annotate with CleanShot X, through its URL scheme.",
       "version": "0.1.0",
       "author": "meltin",
-      "path": "cleanshot",
+      "path": "extensions/cleanshot",
       "permissions": [
         "exec"
       ],
@@ -103,7 +103,7 @@
           "description": "Open CleanShot X's settings, on the tab picked."
         }
       ],
-      "icon": "cleanshot/icon.png"
+      "icon": "extensions/cleanshot/icon.png"
     },
     {
       "name": "dummy-text",
@@ -111,7 +111,7 @@
       "description": "Paste Japanese or English filler text of an exact length into the app you were in.",
       "version": "0.1.0",
       "author": "meltin",
-      "path": "dummy-text",
+      "path": "extensions/dummy-text",
       "permissions": [],
       "commands": [
         {
@@ -119,7 +119,7 @@
           "description": "As many characters as the field says (1 when it's empty, up to 10,000), in the language chosen."
         }
       ],
-      "icon": "dummy-text/icon.png"
+      "icon": "extensions/dummy-text/icon.png"
     },
     {
       "name": "search-repositories",
@@ -127,7 +127,7 @@
       "description": "Find the Git repositories on this Mac and open one in Finder, your editor or its remote.",
       "version": "0.1.0",
       "author": "meltin",
-      "path": "search-repositories",
+      "path": "extensions/search-repositories",
       "permissions": [
         "files:~/dev",
         "files:~/Developer",
@@ -140,7 +140,7 @@
           "description": "The repositories under the folders set, by name or path."
         }
       ],
-      "icon": "search-repositories/icon.png"
+      "icon": "extensions/search-repositories/icon.png"
     }
   ]
 }

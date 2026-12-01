@@ -33,4 +33,4 @@ printf 'gitdir: ../alpha/.git/worktrees/wt\n' > "$root/wt/.git"
 printf '../..\n' > "$root/alpha/.git/worktrees/wt/commondir"
 printf '{"apiVersion":1,"command":"search","query":"","arguments":{},"preferences":{"folders":"%s, %s/deep, %s/missing","depth":"3","open-with":"","open-with-alternate":"/Applications/Visual Studio Code.app"},"action":null}\n' \
   "$root" "$root" "$root" |
-  search-repositories/bin/search-repositories | sed "s|$(cd -P "$root" && pwd)|ROOT|g; s|$root|ROOT|g"
+  extensions/search-repositories/bin/search-repositories | sed "s|$(cd -P "$root" && pwd)|ROOT|g; s|$root|ROOT|g"
