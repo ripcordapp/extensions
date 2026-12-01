@@ -1,0 +1,100 @@
+#!/bin/sh
+# Search Repositories as a Ripcord extension: the Git repositories under the folders its options
+# name, as the built-in finds them (Sources/RipcordCore/Repository.swift in ripcordapp/ripcord).
+# A repository is a folder holding a .git (a folder, or for a worktree or submodule a file), at
+# most Depth folders down; its own folders aren't searched further, hidden folders and
+# node_modules are skipped, and one reached from two folders is listed once. sh, find and awk,
+# which every Mac has; Ripcord filters the list as you type.
+request=$(cat)
+
+# One option's value from the request. shortcut: a value holding " or \ isn't read, which a folder
+# list or an app's path doesn't; read real JSON if one ever needs to.
+option() {
+  printf '%s' "$request" | sed -nE "s/.*\"preferences\":\{[^}]*\"$1\":\"([^\"\\\\]*)\".*/\1/p"
+}
+folders=$(option folders)
+depth=$(option depth)
+case $depth in "" | *[!0-9]*) depth=3 ;; esac
+open_with=$(option open-with)
+open_alternate=$(option open-with-alternate)
+
+# Each folder named (comma-separated, ~ allowed) that exists: its repositories, as "path<TAB>config".
+printf '%s\n' "$folders" | tr ',' '\n' | while IFS= read -r root; do
+  root=$(printf '%s' "$root" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+  case $root in "~") root=$HOME ;; "~/"*) root=$HOME/${root#"~/"} ;; esac
+  [ -n "$root" ] && [ -d "$root" ] || continue
+  # .git entries at most depth+1 down, not looking inside hidden folders or node_modules.
+  find "$root" -maxdepth $((depth + 1)) \
+    \( -name .git -print -prune \) -o \( \( -name node_modules -o -name '.?*' \) -prune \) |
+    sed 's|/\.git$||' | sort |
+    # A repository inside one already found isn't searched for, as the built-in doesn't walk in.
+    awk '{ for (i = 1; i <= n; i++) if (index($0, kept[i] "/") == 1) next; kept[++n] = $0; print }'
+done | while IFS= read -r repository; do
+  dot_git=$repository/.git
+  config=$dot_git/config
+  if [ -f "$dot_git" ]; then
+    # A worktree or submodule: .git names its git folder, and a worktree's commondir the main one.
+    IFS= read -r pointer < "$dot_git"
+    git_dir=${pointer#gitdir: }
+    case $git_dir in /*) ;; *) git_dir=$repository/$git_dir ;; esac
+    config=$git_dir/config
+    if [ -f "$git_dir/commondir" ]; then
+      IFS= read -r common < "$git_dir/commondir"
+      case $common in /*) ;; *) common=$git_dir/$common ;; esac
+      config=$common/config
+    fi
+  fi
+  printf '%s\t%s\t%s\n' "$repository" "$(cd -P "$repository" 2>/dev/null && pwd)" "$config"
+done | awk -F '\t' -v home="$HOME" -v open_with="$open_with" -v open_alternate="$open_alternate" '
+  function json(s) {
+    gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); gsub(/\t/, "\\t", s)
+    return "\"" s "\""
+  }
+  function app_name(path,   name) {
+    name = path; sub(/\/+$/, "", name); sub(/.*\//, "", name); sub(/\.app$/, "", name)
+    return name
+  }
+  function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t\r]+$/, "", s); return s }
+  # The web page of the origin remote in a .git/config: an SSH address such as
+  # git@github.com:owner/repo.git or an https one, without .git or credentials.
+  function origin_page(file,   line, in_origin, url, host, rest) {
+    in_origin = 0; url = ""
+    while ((getline line < file) > 0) {
+      line = trim(line)
+      if (line ~ /^\[/) { in_origin = (line == "[remote \"origin\"]"); continue }
+      if (in_origin && line ~ /^url/ && index(line, "=")) {
+        url = trim(substr(line, index(line, "=") + 1)); break
+      }
+    }
+    close(file)
+    if (url == "") return ""
+    sub(/\.git$/, "", url)
+    if (url ~ /^git@[^:]+:/) {
+      host = substr(url, 5, index(url, ":") - 5)
+      return "https://" host "/" substr(url, index(url, ":") + 1)
+    }
+    if (url !~ /^(https?|ssh):\/\//) return ""
+    sub(/^[a-z]+:\/\//, "", url)
+    host = url; rest = ""
+    if (index(url, "/")) { host = substr(url, 1, index(url, "/") - 1); rest = substr(url, index(url, "/")) }
+    sub(/.*@/, "", host); sub(/:[0-9]*$/, "", host)
+    return "https://" host rest
+  }
+  function open_action(title, target, app) {
+    return "{\"title\":" json(title) ",\"type\":\"open\",\"target\":" json(target) \
+      (app == "" ? "" : ",\"app\":" json(app)) "}"
+  }
+  BEGIN { printf "{\"sections\":[{\"items\":[" }
+  seen[$2]++ { next }
+  {
+    path = $1; name = path; sub(/.*\//, "", name)
+    shown = index(path, home "/") == 1 ? "~" substr(path, length(home) + 1) : path
+    actions = open_action(open_with == "" ? "Open in Finder" : "Open in " app_name(open_with), path, open_with)
+    if (open_alternate != "") actions = actions "," open_action("Open in " app_name(open_alternate), path, open_alternate)
+    page = origin_page($3)
+    if (page != "") actions = actions "," open_action(page ~ /^https:\/\/github\.com\// ? "Open on GitHub" : "Open Remote", page, "")
+    actions = actions ",{\"title\":\"Copy Path\",\"type\":\"copy\",\"text\":" json(path) "}"
+    printf "%s{\"id\":%s,\"title\":%s,\"subtitle\":%s,\"actions\":[%s]}", (count++ ? "," : ""), json(path), json(name), json(shown), actions
+  }
+  END { print "]}]}" }
+'
