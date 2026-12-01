@@ -7,7 +7,7 @@ for language in "" en; do
   for length in "" abc 0 6 " 40 " 10000 20000 -3; do
     printf '{"apiVersion":1,"command":"generate","query":"","arguments":{"length":"%s","language":"%s"},"preferences":{},"action":null}\n' \
       "$length" "$language" |
-      dummy-text/bin/dummy-text | sed -e 's/^{"paste":"//' -e 's/"}$//' | tr -d '\n' |
+      extensions/dummy-text/bin/dummy-text | sed -e 's/^{"paste":"//' -e 's/"}$//' | tr -d '\n' |
       LC_ALL=en_US.UTF-8 wc -m | tr -d ' '
   done
 done
