@@ -4,17 +4,22 @@
     {
       "name": "bookmarks",
       "title": "Bookmarks",
-      "description": "Search the bookmarks kept in a Markdown file, as links under # headings.",
-      "version": "0.1.1",
+      "description": "Search, add, edit, move and delete the bookmarks kept in a Markdown file, as links under # headings.",
+      "version": "0.1.2",
       "author": "Ripcord",
       "path": "extensions/bookmarks",
       "permissions": [
-        "files:~/.config/ripcord/bookmarks.md"
+        "files:~/.config/ripcord/bookmarks.md",
+        "exec"
       ],
       "commands": [
         {
           "title": "Search Bookmarks",
-          "description": "Find a bookmark by its title, address or description."
+          "description": "Find a bookmark by its title, address or description; edit, move or delete it."
+        },
+        {
+          "title": "Add Bookmark",
+          "description": "Save a link to the file, starting from the tab of the browser in front."
         }
       ],
       "icon": "extensions/bookmarks/icon.png"

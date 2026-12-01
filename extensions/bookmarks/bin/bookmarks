@@ -1,98 +1,73 @@
 #!/bin/sh
-# Search Bookmarks as a Ripcord extension: reads the request on stdin, answers bookmarks.md's
-# bookmarks under their headings, as the built-in reads them (Sources/RipcordCore/Bookmarks.swift).
-# sh and awk, which every Mac has and which start in a few milliseconds.
+# Bookmarks as a Ripcord extension: reads the request on stdin; answers bookmarks.md's bookmarks
+# under their headings, the forms that add, edit and move one, and changes the file, as the
+# built-in does (Sources/RipcordCore/Bookmarks.swift). sh and awk, which every Mac has and which
+# start in a few milliseconds; bookmarks.awk beside this script does the reading and the changes.
 
 request=$(cat)
+here=$(dirname "$0")
 file=$(printf '%s' "$request" | sed -n 's/.*"file":"\([^"]*\)".*/\1/p')
 [ -n "$file" ] || file="$HOME/.config/ripcord/bookmarks.md"
 
-if [ ! -r "$file" ]; then
-  printf '{"sections":[]}\n'
-  exit 0
+# Through a symlink to the file it points at, as dotfiles managers link it, rather than over it.
+target=$file
+while [ -L "$target" ]; do
+  link=$(readlink "$target")
+  case $link in /*) target=$link ;; *) target=$(dirname "$target")/$link ;; esac
+done
+# No file yet reads as an empty one; one that can't be read is never written over.
+input=/dev/null
+if [ -e "$target" ]; then
+  [ -r "$target" ] || { echo "Ripcord can't read $(basename "$file")." >&2; exit 1; }
+  input=$target
 fi
+# awk can't tell whether the last line ends in a newline.
+open=
+[ ! -s "$input" ] || [ -z "$(tail -c 1 "$input")" ] || open=1
 
-# Front matter only when a second --- closes it, as the built-in reads it.
-closed=$(awk 'NR > 1 && /^[ \t]*---[ \t\r]*$/ { print 1; exit }' "$file")
+tab=
+case $request in
+  '{"action":"submit"'* | '{"action":"delete"'*)
+    # The first bookmark makes the file, and its folder.
+    mkdir -p "$(dirname "$target")" || exit 1
+    ;;
+  '{"action":'*) ;;
+  *'"command":"add"'*)
+    # Add Bookmark's form starts from the tab of the browser in front, of those the built-in
+    # reads; with none, or when asking fails, its fields are empty.
+    id=$(lsappinfo info -only bundleid "$(lsappinfo front 2>/dev/null)" 2>/dev/null |
+      sed -n 's/.*[Bb]undleI[Dd][a-z]*"\{0,1\}="\([^"]*\)".*/\1/p' | head -1)
+    case $id in
+      com.apple.Safari) current="current tab" name=name ;;
+      com.google.Chrome | company.thebrowser.Browser | dk.kildahl.cra) current="active tab" name=title ;;
+      *) current= ;;
+    esac
+    if [ -n "$current" ]; then
+      # macOS has no timeout(1), and osascript waits as long as macOS's Automation question is up:
+      # it's stopped after 1.5 seconds, within the 2 the form has. The one that stops it writes
+      # nowhere, as Ripcord waits for whatever still holds this script's output.
+      tab=$(
+        sed "s/BROWSER_ID/$id/; s/CURRENT_TAB/$current/; s/TAB_TITLE/$name/" "$here/tab.applescript" |
+          osascript - 2>/dev/null &
+        asking=$!
+        (sleep 1.5; kill $asking) >/dev/null 2>&1 &
+        wait $asking 2>/dev/null
+        kill $! 2>/dev/null
+      )
+    fi
+    ;;
+esac
 
-exec awk -v closed="$closed" '
-function json(s) {
-  gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); gsub(/\t/, "\\t", s); gsub(/\r/, "", s)
-  return "\"" s "\""
-}
-function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
-# The host, as URL.host() gives it, or "" for a URL with none (mailto:).
-function host(url,    h) {
-  if (url !~ /^[A-Za-z][A-Za-z0-9+.-]*:\/\//) return ""
-  h = url; sub(/^[^:]*:\/\//, "", h); sub(/[\/?#].*$/, "", h); sub(/^.*@/, "", h)
-  sub(/:[0-9]*$/, "", h)
-  return h
-}
-function heading(t,    n, rest, count, words, i, title) {
-  n = match(t, /^#+/) ? RLENGTH : 0
-  if (n < 1 || n > 6) return ""
-  rest = substr(t, n + 1)
-  if (rest !~ /^[ \t]/) return ""
-  count = split(rest, words, /[ \t]+/)
-  # Closing hashes are dropped, as CommonMark does.
-  while (count > 0 && (words[count] == "" || words[count] ~ /^#+$/)) count--
-  title = ""
-  for (i = 1; i <= count; i++) if (words[i] != "") title = title (title == "" ? "" : " ") words[i]
-  return title
-}
-function emit(title, url, description,    subtitle) {
-  subtitle = description != "" ? description : host(url)
-  if (subtitle == "") subtitle = url
-  # By the line of the heading, so two headings of the same name stay apart.
-  if (groupLine != shown) {
-    if (shown != "unset") printf "]}"
-    printf "%s{\"title\":%s,\"items\":[", (shown == "unset" ? "" : ","), json(group == "" ? "Bookmarks" : group)
-    shown = groupLine; first = 1
-  }
-  # The URL as a keyword, so typing part of it finds the bookmark, as the built-in does.
-  printf "%s{\"id\":\"%d\",\"title\":%s,\"subtitle\":%s,\"keywords\":[%s],\"actions\":[", (first ? "" : ","), NR, json(title), json(subtitle), json(url)
-  printf "{\"title\":\"Open in Browser\",\"type\":\"open\",\"target\":%s},", json(url)
-  printf "{\"title\":\"Copy URL\",\"type\":\"copy\",\"text\":%s,\"shortcut\":\"cmd+c\"},", json(url)
-  printf "{\"title\":\"Copy Title\",\"type\":\"copy\",\"text\":%s,\"shortcut\":\"cmd+shift+c\"}]}", json(title)
-  first = 0
-}
-function bookmark(t,    item, rest, title, i, c, depth, end, target, after, description) {
-  if (t !~ /^[-*] /) return
-  item = substr(t, 3)
-  if (item ~ /^\[[ xX]\] /) { item = substr(item, 5); sub(/^[ \t]+/, "", item) }
-  if (substr(item, 1, 1) != "[") return
-  rest = substr(item, 2)
-  i = index(rest, "](")
-  if (i < 2) return
-  title = substr(rest, 1, i - 1)
-  rest = substr(rest, i + 2)
-  # The URL may hold its own parentheses, as Wikipedia'"'"'s do.
-  depth = 1; end = 0
-  for (c = 1; c <= length(rest); c++) {
-    ch = substr(rest, c, 1)
-    if (ch == "(") depth++
-    else if (ch == ")") { depth--; if (depth == 0) { end = c; break } }
-  }
-  if (!end) return
-  target = substr(rest, 1, end - 1); sub(/[ \t].*$/, "", target)
-  if (target !~ /^[A-Za-z][A-Za-z0-9+.-]*:/) return
-  after = trim(substr(rest, end + 1))
-  description = ""
-  if (substr(after, 1, 2) == "- ") description = trim(substr(after, 3))
-  emit(title, target, description)
-}
-BEGIN { group = ""; groupLine = 0; shown = "unset"; fence = ""; printf "{\"sections\":[" }
-{
-  sub(/\r$/, "")
-  if (NR == 1) sub(/^\357\273\277/, "")
-  t = trim($0)
-  if (NR == 1 && t == "---" && closed) { fence = "---"; next }
-  if (fence != "") { if (index(t, fence) == 1) fence = ""; next }
-  if (index(t, "```") == 1) { fence = "```"; next }
-  if (index(t, "~~~") == 1) { fence = "~~~"; next }
-  h = heading(t)
-  if (h != "") { group = h; groupLine = NR; next }
-  bookmark(t)
-}
-END { if (shown != "unset") printf "]}"; printf "]}\n" }
-' "$file"
+# Written beside the file and moved over it, so it's never left half written.
+out=$target.$$.tmp
+REQUEST=$request TAB=$tab OPEN=$open OUT=$out FOLDER=$(dirname "$file") NAME=$(basename "$file") \
+  LC_ALL=C awk -f "$here/bookmarks.awk" < "$input"
+status=$?
+if [ $status -eq 0 ] && [ -e "$out" ]; then
+  # A file kept to its owner stays so.
+  [ ! -e "$target" ] || chmod "$(stat -f %Lp "$target")" "$out"
+  mv -f "$out" "$target" || exit 1
+else
+  rm -f "$out"
+fi
+exit $status

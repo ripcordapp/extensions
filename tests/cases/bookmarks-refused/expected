@@ -1,0 +1,206 @@
+== delete: the line holds something else
+The bookmarks file changed; open the list again.
+[exit 1]
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== delete: the line is past the end
+The bookmarks file changed; open the list again.
+[exit 1]
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== edit: the line holds something else
+The bookmarks file changed; open the list again.
+[exit 1]
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== move: the line holds something else
+The bookmarks file changed; open the list again.
+[exit 1]
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== add: the group isn't on its line any more
+The bookmarks file changed; open the form again.
+[exit 1]
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== no title
+{"errors":{"title":"A bookmark needs a title."}}
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== no URL
+{"errors":{"url":"“” isn't a full URL, such as https://example.com."}}
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== a URL with a space
+{"errors":{"url":"“https://a b.example” isn't a full URL, such as https://example.com."}}
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== a URL without a scheme
+{"errors":{"url":"“no-scheme” isn't a full URL, such as https://example.com."}}
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== a URL whose parenthesis doesn't close
+{"errors":{"title":"That title or URL can't be written as a Markdown link; take out brackets or parentheses that don't pair up."}}
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== a title that would end the link early
+{"errors":{"title":"That title or URL can't be written as a Markdown link; take out brackets or parentheses that don't pair up."}}
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== a title that reads back as a task item
+{"errors":{"title":"That title or URL can't be written as a Markdown link; take out brackets or parentheses that don't pair up."}}
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== an edit with no title
+{"errors":{"title":"A bookmark needs a title."}}
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== a new group's name that isn't one heading
+{"errors":{"newGroup":"A new group needs a name on one line."}}
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== a new group in a file that ends in an open code block
+{"errors":{"newGroup":"The bookmarks file ends inside a code block that isn't closed; close it first."}}
+-- file
+# A
+```
+code
+== edit: a line with a link title isn't opened
+This bookmark's line has text the form doesn't show, which saving would drop; edit it in bookmarks.md instead.
+[exit 1]
+== edit: nor saved over
+This bookmark's line has text the form doesn't show; edit it in bookmarks.md instead.
+[exit 1]
+-- file
+# A
+- [Japan](https://ja.wikipedia.org/wiki/日本)
+- [Tip](https://t.example "Home")
+== move: no other group
+There's no other group to move it to; add a # heading first.
+[exit 1]
