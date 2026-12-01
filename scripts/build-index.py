@@ -36,6 +36,9 @@ def entry(manifest_path):
             for command in manifest["commands"]
         ],
     }
+    # The app it's for, when it's for one: Ripcord's onboarding offers it only with that app installed.
+    if manifest.get("app"):
+        item["app"] = manifest["app"]
     if manifest.get("icon"):
         item["icon"] = f"{path}/{manifest['icon']}"
     return item

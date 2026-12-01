@@ -5,7 +5,7 @@
       "name": "arc",
       "title": "Arc",
       "description": "Open new windows in Arc, its Spaces and incognito, and search Arc's history.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": "meltin",
       "path": "extensions/arc",
       "permissions": [
@@ -30,6 +30,7 @@
           "description": "The 5,000 pages visited last in Arc, newest first."
         }
       ],
+      "app": "company.thebrowser.Browser",
       "icon": "extensions/arc/icon.png"
     },
     {
@@ -54,7 +55,7 @@
       "name": "cleanshot",
       "title": "CleanShot X",
       "description": "Capture, record and annotate with CleanShot X, through its URL scheme.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": "meltin",
       "path": "extensions/cleanshot",
       "permissions": [
@@ -134,13 +135,14 @@
           "description": "Open CleanShot X's settings, on the tab picked."
         }
       ],
+      "app": "pl.maketheweb.cleanshotx",
       "icon": "extensions/cleanshot/icon.png"
     },
     {
       "name": "cra",
       "title": "Cra",
       "description": "Open new windows in Cra, the Arc-like browser, and search Cra's history.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": "meltin",
       "path": "extensions/cra",
       "permissions": [
@@ -165,6 +167,7 @@
           "description": "The 5,000 pages visited last in Cra, newest first."
         }
       ],
+      "app": "dk.kildahl.cra",
       "icon": "extensions/cra/icon.png"
     },
     {

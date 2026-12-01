@@ -3,9 +3,10 @@
   "name": "cra",
   "title": "Cra",
   "description": "Open new windows in Cra, the Arc-like browser, and search Cra's history.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "meltin",
   "icon": "icon.png",
+  "app": "dk.kildahl.cra",
   "permissions": [
     "exec",
     "files:~/Library/Application Support/Cra/Chromium/Default/History"
