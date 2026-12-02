@@ -1,0 +1,60 @@
+{
+  "apiVersion": 1,
+  "name": "color-picker",
+  "title": "Color Picker",
+  "description": "Pick a color from anywhere on screen, keep the ones picked, and convert or name a color.",
+  "version": "0.1.0",
+  "author": "Ripcord",
+  "icon": "icon.png",
+  "categories": ["Design Tools", "Developer Tools"],
+  "binary": {
+    "path": "bin/color-picker",
+    "url": "https://github.com/ripcordapp/extensions/releases/download/color-picker-0.1.0/color-picker",
+    "sha256": "995768502a7e2ee91a752bf1086b9aa203d28d92ddc1bb6cb245a30485193d2a"
+  },
+  "permissions": ["native", "files:~/Library/Application Support/Ripcord/colors.json",
+    "files:~/Library/Application Support/Ripcord/color-picker-format"],
+  "preferences": [
+    { "name": "format", "type": "dropdown", "title": "Format",
+      "description": "What Pick Color copies, and Color History copies with Return.", "default": "hex",
+      "data": [
+        { "title": "HEX", "value": "hex" },
+        { "title": "HEX Lower Case", "value": "hex-lower-case" },
+        { "title": "HEX No Prefix", "value": "hex-no-prefix" },
+        { "title": "RGB", "value": "rgb" },
+        { "title": "RGB %", "value": "rgb-percentage" },
+        { "title": "RGBA", "value": "rgba" },
+        { "title": "RGBA %", "value": "rgba-percentage" },
+        { "title": "HSLA", "value": "hsla" },
+        { "title": "HSVA", "value": "hsva" },
+        { "title": "OKLCH", "value": "oklch" },
+        { "title": "LCH", "value": "lch" },
+        { "title": "P3", "value": "p3" },
+        { "title": "HSL", "value": "hsl" },
+        { "title": "SwiftUI", "value": "swiftui" },
+        { "title": "NSColor", "value": "nscolor" }
+      ] },
+    { "name": "show-name", "type": "checkbox", "title": "Show Color Name After Picking",
+      "description": "Pick Color's message names the nearest named color too.", "default": "false" }
+  ],
+  "commands": [
+    { "name": "pick", "title": "Pick Color",
+      "description": "Pick a color from the screen with the loupe and copy it.",
+      "mode": "run", "run": "bin/run", "timeout": 600 },
+    { "name": "history", "title": "Color History",
+      "description": "The colors picked, newest first, to copy in any format.",
+      "mode": "list", "live": true, "run": "bin/run" },
+    { "name": "names", "title": "Color Names",
+      "description": "CSS's color names, or those nearest a hex typed.",
+      "mode": "list", "live": true, "run": "bin/run" },
+    { "name": "convert", "title": "Convert Color",
+      "description": "A CSS color typed or pasted, in every format.",
+      "mode": "list", "live": true, "run": "bin/run" },
+    { "name": "favorites", "title": "Favorite Colors",
+      "description": "The picked colors added to the favorites.",
+      "mode": "list", "live": true, "run": "bin/run" },
+    { "name": "wheel", "title": "Color Wheel",
+      "description": "Every hue in the panel, to pick one from with the loupe.",
+      "mode": "run", "run": "bin/run", "timeout": 600, "image": "wheel.png" }
+  ]
+}

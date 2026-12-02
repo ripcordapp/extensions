@@ -104,7 +104,9 @@ A `list` command with an option:
   the app's path, or `dropdown`, one of its `data` (`title` and `value`, as an argument's); an
   older Ripcord draws both as a text field. `folders` is a list of folders with Add Folder…, its
   value their paths, comma-separated, and `number` a stepper from `min` to `max`; an older Ripcord
-  draws these as text fields too. Each command gets them as set there, or at their
+  draws these as text fields too. `checkbox` is a switch, sent as `"true"` or `"false"`; give
+  it a `default`, and read a missing key as false, as an older Ripcord draws a text field and
+  sends nothing until it's typed in. Each command gets them as set there, or at their
   `default`, with `~` expanded.
 
 ## Running a command
@@ -148,9 +150,19 @@ answer them all and ignore `query`.
 - An item's `"icon": {"dot": "blue"}` draws a filled dot in that color in place of the extension's
   icon: blue, green, yellow, orange, red, purple, pink or gray. Use it to mark a row's kind, as
   `extensions/http-status-codes` marks each code's class.
+  `"icon": {"color": "#FF8800"}` draws a swatch of any color there (six hex digits, the `#`
+  optional), as `extensions/color-picker` shows a color; it wins over `dot`. An older Ripcord
+  ignores it and draws the `dot` if there's one.
 - `open` takes any URL with a scheme (`https:`, `mailto:`, `x-apple.systempreferences:` …) or a
   path (`/…` or `~/…`). With `app`, an app's path, it opens there.
 - `copy` copies `text`. `reveal` selects the file or folder at `target`, a path, in Finder.
+- `paste` puts `text` into the app the user was in. `menu` opens its own `actions` where the
+  row's were (`{"title": "Copy as…", "type": "menu", "actions": […]}`), each with only the
+  `shortcut` it gives; a `menu` inside one is left out. An older Ripcord leaves both types out and
+  the actions after them move up, so put a `copy`, `open` or `run` first.
+- A `run` action can answer `{"copy": "text"}`: the text goes on the clipboard and the panel
+  closes, as after a `copy` action, with your `hud` if you give one. An older Ripcord ignores it
+  and stays on the list.
 - An action of type `run` calls your executable again, with `"action"` (the name you gave it) and
   `"data"` (any JSON you gave it) in the request; a plain request has neither key. Answer the new
   list (`sections`), a `hud` line, both, a `form`, or nothing: with no list, Ripcord asks for the
@@ -176,6 +188,11 @@ answer them all and ignore `query`.
   standing for what's typed. `"match": "contains"` keeps the rows that hold what's typed, in your
   order, rather than matching fuzzily with the best first: use it for a list read in a file's
   order.
+- A command with `"live": true` in the manifest searches by itself: while its list is open it is
+  run again each time what's typed changes, with that as `query`, and its rows are shown as
+  answered, with no filtering or ordering of Ripcord's (`match` does nothing). It runs once per
+  key, so answer in a few hundredths of a second. An older Ripcord asks once with `""` and
+  filters the rows itself, so answer something sensible for `""`.
 - No other action type runs yet. A row whose actions all have other types is left out.
 - A **form** is what a `form` command answers, or a `run` action:
   `{"form": {"submit": "Save", "data": {…}, "fields": [{"name": "title", "type": "text", "title":
@@ -209,9 +226,21 @@ The panel closes before it runs. Answer one of these:
 - `{"copy": "text"}`, put on the clipboard;
 - a `hud` with either.
 
+Beside a `hud`, here or in a `run` action's answer, `"color": "#FF8800"` leads the line with a
+swatch of that color. An older Ripcord ignores it.
+
 Its manifest may name what Return does (`"action": "Paste Dummy Text"`, shown in the footer and
 ⌘K) and a second way on ⌘Return (`"alternate": "Copy Dummy Text"`), which runs it with
 `"action": "alternate"` in the request. An older Ripcord shows neither.
+
+A `run` command may name a picture in the extension's folder (`"image": "wheel.png"`): the panel
+stays and shows it, centered, while the command runs, and closes when it answers, as
+`extensions/color-picker` keeps its wheel in the panel to pick from with the loupe. Its pixels are
+taken as 2x, so one 600 across is drawn 300 wide. Set `timeout` too: the default 2 seconds would
+end the command under the picture. Leaving the screen first stops the command with SIGTERM and
+drops what it still answers; a command that gives up by itself exits 0 with no output, which
+closes the panel and shows nothing. An older Ripcord ignores `image` and runs it with the panel
+closed.
 
 ## Writing the executable
 
@@ -219,6 +248,14 @@ Its manifest may name what Return does (`"action": "Paste Dummy Text"`, shown in
   JavaScript for Automation (`#!/usr/bin/osascript -l JavaScript`). Don't use Python, Node or
   Homebrew in an extension; a Mac without the developer tools has none of them. (This
   repository's own scripts use Python; they run only here and in CI.)
+- A compiled executable is for what none of those can do, as `extensions/color-picker` shows
+  macOS's loupe, and only for the extensions kept here. Its source is a Swift package in
+  `native/<name>`, tested by CI; nothing built is committed. Pushing a `<name>-<version>` tag
+  builds it for Apple silicon and Intel and releases it. The manifest then names that file,
+  `"binary": {"path": "bin/<name>", "url": "<the release file's URL>", "sha256": "<its
+  SHA-256>"}`, and declares `native`: Ripcord fetches it when installing and refuses one whose
+  SHA-256 differs. Run it through a `sh` wrapper that says to update Ripcord when the file isn't
+  there, as an older Ripcord doesn't fetch it (see `extensions/color-picker/bin/run`).
 - `/bin/sh` on a Mac is bash 3.2. Run your script as Ripcord does, by its path
   (`./extensions/<name>/bin/<name>`), not with `sh`, which may be a newer shell of yours. bash 3.2
   misreads a here-document inside `$( … )` when its text holds an apostrophe or a parenthesis, and
@@ -257,6 +294,7 @@ them, so be honest and complete.
 | `network` | it talks to the internet |
 | `files:<path>` | it reads or writes that file or folder; one for each default an option names |
 | `clipboard` | it runs `ripcord clipboard` |
+| `native` | it has a compiled executable, built from `native/<name>` (see below) |
 
 - Reading its own input with `sed`, `awk` or `find` isn't `exec`.
 - Opening, copying and pasting through Ripcord's actions and answers need no permission.

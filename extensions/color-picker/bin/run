@@ -1,0 +1,6 @@
+#!/bin/sh
+# The executable is built from native/color-picker and fetched by Ripcord when it installs this;
+# a Ripcord from before it fetched one has only this file.
+binary="$(dirname "$0")/color-picker"
+[ -x "$binary" ] || { echo "Update Ripcord to use Color Picker." >&2; exit 1; }
+exec "$binary"
