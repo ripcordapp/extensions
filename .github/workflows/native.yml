@@ -1,0 +1,25 @@
+name: native
+# Builds an extension's executable from native/<name> and releases it under the tag pushed,
+# <name>-<version>. Its manifest names that release's file and its SHA-256, which Ripcord checks.
+on:
+  push:
+    tags: ["*-[0-9]*.[0-9]*.[0-9]*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for Apple silicon and Intel
+        run: |
+          name=${GITHUB_REF_NAME%-*}
+          set -- -c release --arch arm64 --arch x86_64 --package-path "native/$name"
+          swift build "$@"
+          cp "$(swift build "$@" --show-bin-path)/$name" "$name"
+          shasum -a 256 "$name"
+          echo "name=$name" >> "$GITHUB_ENV"
+      - name: Release it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "$name" --title "$GITHUB_REF_NAME" --notes "$(shasum -a 256 "$name")"
