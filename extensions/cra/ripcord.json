@@ -3,7 +3,7 @@
   "name": "cra",
   "title": "Cra",
   "description": "Open new windows in Cra, the Arc-like browser, and search Cra's history.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "author": "Ripcord",
   "icon": "icon.png",
   "app": "dk.kildahl.cra",

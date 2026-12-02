@@ -3,7 +3,7 @@
   "name": "search-repositories",
   "title": "Git Repos",
   "description": "Find the Git repositories on this Mac and open one in Finder, your editor or its remote.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "author": "Ripcord",
   "icon": "icon.png",
   "permissions": ["files:~/dev", "files:~/Developer", "files:~/src", "files:~/Projects"],

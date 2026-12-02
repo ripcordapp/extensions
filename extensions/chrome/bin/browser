@@ -15,9 +15,9 @@ request=$(cat)
 # Beside this script: the AppleScript and JavaScript it runs, kept in their own files.
 here=$(dirname "$0")
 
-# A field's value. shortcut: one holding " or \ isn't read; a Space's name or a URL rarely does.
+# A field's value, read as JSON, so a Space's name or a URL holding " or \ arrives whole.
 field() {
-  printf '%s' "$request" | sed -nE "s/.*\"arguments\":\{[^}]*\"$1\":\"([^\"\\\\]*)\".*/\1/p"
+  printf '%s' "$request" | plutil -extract "arguments.$1" raw -o - - 2>/dev/null
 }
 
 # What Open New Incognito Window opens for its field: a URL as typed (https:// added when it has
@@ -27,7 +27,8 @@ page() {
     "") return ;;
     *://*) printf '%s' "$1" ;;
     *)
-      if printf '%s' "$1" | grep -Eqi '^([a-z0-9_-]+\.)+[a-z]{2,}([:/?#][^ ]*)?$|^localhost(:[0-9]+)?(/[^ ]*)?$'; then
+      # Letters of any script in a host's name, as the built-in took them.
+      if printf '%s' "$1" | LC_ALL=en_US.UTF-8 grep -Eqi '^([[:alnum:]_-]+\.)+[a-z]{2,}([:/?#][^ ]*)?$|^localhost(:[0-9]+)?(/[^ ]*)?$'; then
         printf 'https://%s' "$1"
       else
         printf 'https://www.google.com/search?q=%s' "$(osascript -l JavaScript -e 'function run(a) { return encodeURIComponent(a[0]) }' "$1")"
@@ -48,6 +49,8 @@ case $command in
       osascript - "$incognito" "$text" "$target" 2>&1 >/dev/null) && exit 0
     case $errors in
       *"(1000)"*) echo "$name has no Space named “${text}”." >&2 ;;
+      # The user said no to Ripcord controlling it: where to say yes, as the built-in told.
+      *"(-1743)"*) echo "Allow Ripcord to control $name under System Settings › Privacy & Security › Automation, then try again." >&2 ;;
       *) printf '%s\n' "$errors" | tail -1 | sed -e 's/.*execution error: //' -e 's/ (-[0-9]*)$//' >&2 ;;
     esac
     exit 1
@@ -68,6 +71,8 @@ case $command in
     # The 5,000 pages visited last, newest first, read only. The browser holds the file locked
     # while it runs, so a copy is read then. sqlite3 writes each row's JSON.
     app=$(mdfind "kMDItemCFBundleIdentifier == '$id'" 2>/dev/null | head -1)
+    # Spotlight may not know it: where it's installed by default.
+    if [ -z "$app" ] && [ -d "/Applications/$name.app" ]; then app="/Applications/$name.app"; fi
     query="
       WITH recent AS (
         SELECT url, CASE WHEN title = '' THEN url ELSE title END AS title, last_visit_time,
@@ -90,14 +95,22 @@ case $command in
           json_object('title', 'Copy as Markdown', 'type', 'copy', 'text', '[' || title || '](' || url || ')', 'shortcut', 'cmd+opt+shift+c')))
       FROM rows ORDER BY last_visit_time DESC;"
     # One row a line, in the query's order (JSON escapes any newline), joined into the answer.
-    answer() { printf '{"sections":[{"title":"History","items":['; paste -sd , - | tr -d '\n'; printf ']}]}\n'; }
+    # The built-in's own words, and its matching: the pages that hold what's typed, newest first.
+    answer() {
+      printf '{"placeholder":"Search %s History…","empty":"Pages you visit in %s show up here.","noMatch":"No page in %s'\''s history matches “{query}”.","match":"contains","sections":[{"title":"History","items":[' "$name" "$name" "$name"
+      paste -sd , - | tr -d '\n'
+      printf ']}]}\n'
+    }
     rows=$(sqlite3 -readonly "file:$history?mode=ro" "$query" 2>/dev/null) && {
       printf '%s\n' "$rows" | answer
       exit 0
     }
     copy=$(mktemp) || exit 1
     trap 'rm -f "$copy"' EXIT
-    cp "$history" "$copy" && rows=$(sqlite3 -readonly "$copy" "$query") || exit 1
+    cp "$history" "$copy" && rows=$(sqlite3 -readonly "$copy" "$query" 2>&1) || {
+      echo "Couldn't read $name's history: $(printf '%s\n' "$rows" | tail -1)" >&2
+      exit 1
+    }
     printf '%s\n' "$rows" | answer
     ;;
 

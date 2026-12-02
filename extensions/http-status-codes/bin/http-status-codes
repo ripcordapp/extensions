@@ -12,7 +12,7 @@ awk -F '\t' '
     name[3] = "3xx Redirection"; color[3] = "yellow"
     name[4] = "4xx Client Error"; color[4] = "orange"
     name[5] = "5xx Server Error"; color[5] = "red"
-    printf "{\"sections\":["
+    printf "{\"placeholder\":\"Search HTTP Status Codes…\",\"noMatch\":\"No status code matches “{query}”.\",\"sections\":["
   }
   {
     class = substr($1, 1, 1)
