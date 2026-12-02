@@ -19,12 +19,9 @@ let input = FileHandle.standardInput.readDataToEndOfFile()
 guard let request = try? JSONDecoder().decode(Request.self, from: input) else {
   fail("Couldn't read the request.")
 }
-// The folder the Color Picker built into Ripcord kept its colors in, so they carry over.
-let folder =
-  ProcessInfo.processInfo.environment["COLOR_PICKER_FOLDER"].map { URL(fileURLWithPath: $0) }
-  ?? FileManager.default.homeDirectoryForCurrentUser.appending(
-    path: "Library/Application Support/Ripcord")
-let commands = Commands(folder: folder)
+let commands = Commands(
+  environment: ProcessInfo.processInfo.environment,
+  home: FileManager.default.homeDirectoryForCurrentUser)
 
 do {
   if let answer = try commands.answer(request) { write(answer) }

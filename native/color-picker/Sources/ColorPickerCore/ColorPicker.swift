@@ -265,13 +265,15 @@ public struct ColorHistory: Sendable {
   public static let limit = 100
 
   /// Reads `fileURL`, or starts empty. A file that can't be read is moved aside rather than
-  /// overwritten by the next pick, as Clipboard History does.
-  public init(fileURL: URL) {
+  /// overwritten by the next pick, as Clipboard History does. `source` is another file to read
+  /// in its place, which is only read: every change is written to `fileURL`.
+  public init(fileURL: URL, readingFrom source: URL? = nil) {
     self.fileURL = fileURL
-    guard let data = try? Data(contentsOf: fileURL) else { return }
+    guard let data = try? Data(contentsOf: source ?? fileURL) else { return }
     do {
       colors = try JSONDecoder().decode([PickedColor].self, from: data)
     } catch {
+      guard source == nil || source == fileURL else { return }
       try? FileManager.default.moveItem(
         at: fileURL,
         to: fileURL.deletingLastPathComponent().appending(

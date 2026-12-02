@@ -129,6 +129,84 @@ import Testing
       ])
   }
 
+  @Test func keepsItsFilesInRipcordsDataFolder() {
+    let home = URL(fileURLWithPath: "/Users/someone")
+    let old = home.appending(path: "Library/Application Support/Ripcord")
+    let named = Commands(environment: ["RIPCORD_DATA": "/data/color-picker"], home: home)
+    #expect(named.folder.path == "/data/color-picker" && named.oldFolder == old)
+    // An older Ripcord names none.
+    for environment in [[:], ["RIPCORD_DATA": ""]] {
+      let commands = Commands(environment: environment, home: home)
+      #expect(commands.folder.path == "/Users/someone/.config/ripcord/data/color-picker")
+      #expect(commands.oldFolder == old)
+    }
+    let tried = Commands(
+      environment: ["COLOR_PICKER_FOLDER": "/tmp/colors", "RIPCORD_DATA": "/data"], home: home)
+    #expect(tried.folder.path == "/tmp/colors" && tried.oldFolder == nil)
+  }
+
+  /// Each file by itself: read from the old folder until the new one has it, the old never written.
+  @Test func readsWhatTheOldFolderHoldsAndWritesToTheNew() throws {
+    let old = try folder()
+    defer { try? FileManager.default.removeItem(at: old) }
+    // Not made yet, as under a Ripcord that doesn't make it.
+    let new = FileManager.default.temporaryDirectory.appending(path: "\(UUID())/color-picker")
+    defer { try? FileManager.default.removeItem(at: new.deletingLastPathComponent()) }
+    var before = ColorHistory(fileURL: old.appending(path: "colors.json"))
+    try before.add(orange)
+    try "oklch".write(
+      to: old.appending(path: "color-picker-format"), atomically: true, encoding: .utf8)
+    let oldColors = try Data(contentsOf: old.appending(path: "colors.json"))
+
+    let commands = Commands(folder: new, oldFolder: old)
+    func rows(_ command: String, _ query: String = "") throws -> [Answer.Item] {
+      try #require(try commands.answer(Request(command: command, query: query))?.sections)
+        .flatMap(\.items)
+    }
+    #expect(try rows("history").map(\.id) == ["#FF8000"])
+    #expect(try rows("convert", "tomato").first?.title == "OKLCH")
+    #expect(!FileManager.default.fileExists(atPath: new.path))
+
+    // The first pick writes them all to the new folder; the format is still read from the old.
+    _ = try commands.picked(PickedColor(rgb: 0xFF6347), Request(command: "pick"))
+    #expect(
+      ColorHistory(fileURL: new.appending(path: "colors.json")).colors.map(\.hex) == [
+        "#FF6347", "#FF8000",
+      ])
+    #expect(try Data(contentsOf: old.appending(path: "colors.json")) == oldColors)
+    #expect(try rows("convert", "tomato").first?.title == "OKLCH")
+
+    // From then on the new folder's file is the one read, even emptied.
+    var delete = Request(command: "history")
+    delete.action = "delete"
+    for hex in ["#FF6347", "#FF8000"] {
+      delete.data = ["hex": hex]
+      _ = try commands.answer(delete)
+    }
+    #expect(try rows("history").isEmpty)
+
+    var copy = Request(command: "convert")
+    copy.action = "copy"
+    copy.data = try #require(
+      try rows("convert", "tomato").first { $0.title == "RGB" }?.actions.first?.data)
+    _ = try commands.answer(copy)
+    #expect(try rows("convert", "tomato").first?.title == "RGB")
+    #expect(
+      try String(contentsOf: old.appending(path: "color-picker-format"), encoding: .utf8)
+        == "oklch")
+  }
+
+  @Test func leavesAnUnreadableOldHistoryWhereItIs() throws {
+    let old = try folder()
+    defer { try? FileManager.default.removeItem(at: old) }
+    let new = try folder()
+    defer { try? FileManager.default.removeItem(at: new) }
+    try Data("not json".utf8).write(to: old.appending(path: "colors.json"))
+    _ = try Commands(folder: new, oldFolder: old).picked(orange, Request(command: "pick"))
+    #expect(try FileManager.default.contentsOfDirectory(atPath: old.path) == ["colors.json"])
+    #expect(try FileManager.default.contentsOfDirectory(atPath: new.path) == ["colors.json"])
+  }
+
   @Test func listsInTheDefaultFormatAndCopiesTheRest() throws {
     let folder = try folder()
     defer { try? FileManager.default.removeItem(at: folder) }
