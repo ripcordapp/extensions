@@ -1,0 +1,38 @@
+{
+  "apiVersion": 1,
+  "name": "clean-keyboard",
+  "title": "Clean Keyboard",
+  "description": "Lock the keyboard for a set time to wipe it without pressing keys; ⌃U unlocks it early.",
+  "version": "0.1.0",
+  "author": "Ripcord",
+  "icon": "icon.png",
+  "categories": ["System"],
+  "permissions": ["native"],
+  "preferences": [
+    { "name": "duration", "type": "dropdown", "title": "Default Duration",
+      "description": "Lock the keyboard immediately for the chosen duration, or choose Always Ask to pick each time.",
+      "default": "ask",
+      "data": [
+        { "title": "Always Ask", "value": "ask" },
+        { "title": "15 Seconds", "value": "15" },
+        { "title": "30 Seconds", "value": "30" },
+        { "title": "1 Minute", "value": "60" },
+        { "title": "2 Minutes", "value": "120" },
+        { "title": "5 Minutes", "value": "300" },
+        { "title": "1 Hour", "value": "3600" },
+        { "title": "24 Hours", "value": "86400" },
+        { "title": "Forever", "value": "forever" }
+      ] },
+    { "name": "lock-function-keys", "type": "checkbox", "title": "Lock Function Row Keys",
+      "description": "Also block the function row's keys, media and brightness keys among them, while cleaning.",
+      "default": "true" },
+    { "name": "lock-mouse-clicks", "type": "checkbox", "title": "Lock Mouse Clicks",
+      "description": "Also block clicks and dragging while scrolling stays available. Only ⌃U or the time running out ends it then.",
+      "default": "false" }
+  ],
+  "commands": [
+    { "name": "lock", "title": "Lock Keyboard",
+      "description": "Lock your keyboard to clean it easily",
+      "mode": "list", "run": "bin/run", "timeout": 10 }
+  ]
+}

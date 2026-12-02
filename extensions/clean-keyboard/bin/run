@@ -1,0 +1,6 @@
+#!/bin/sh
+# The executable is built from native/clean-keyboard and fetched by Ripcord when it installs this;
+# a Ripcord from before it fetched one has only this file.
+binary="$(dirname "$0")/clean-keyboard"
+[ -x "$binary" ] || { echo "Update Ripcord to use Clean Keyboard." >&2; exit 1; }
+exec "$binary"

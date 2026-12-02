@@ -153,6 +153,10 @@ answer them all and ignore `query`.
   `"icon": {"color": "#FF8800"}` draws a swatch of any color there (six hex digits, the `#`
   optional), as `extensions/color-picker` shows a color; it wins over `dot`. An older Ripcord
   ignores it and draws the `dot` if there's one.
+- An item's `"icon": {"name": "clock"}` draws that glyph on a gray tile, as a built-in row's: a name
+  from the icons an action's `icon` takes, with `stopwatch`, `hourglass` and `infinity` besides. A
+  `color` or a `dot` beside it is what's drawn, and a name Ripcord doesn't have, or a Ripcord before 0.7.0, leaves
+  the extension's icon. `extensions/clean-keyboard` tells its durations' units apart with it.
 - `open` takes any URL with a scheme (`https:`, `mailto:`, `x-apple.systempreferences:` …) or a
   path (`/…` or `~/…`). With `app`, an app's path, it opens there.
 - `copy` copies `text`. `reveal` selects the file or folder at `target`, a path, in Finder.
@@ -187,12 +191,21 @@ answer them all and ignore `query`.
   `"empty"` for a list with no rows and `"noMatch"` for one where nothing matches, `{query}` in it
   standing for what's typed. `"match": "contains"` keeps the rows that hold what's typed, in your
   order, rather than matching fuzzily with the best first: use it for a list read in a file's
-  order.
+  order. `"emptyTitle"` is the heading over `empty`, "No Results" without it; a list you answer
+  with no rows shows both whatever is typed.
 - A command with `"live": true` in the manifest searches by itself: while its list is open it is
   run again each time what's typed changes, with that as `query`, and its rows are shown as
   answered, with no filtering or ordering of Ripcord's (`match` does nothing). It runs once per
   key, so answer in a few hundredths of a second. An older Ripcord asks once with `""` and
   filters the rows itself, so answer something sensible for `""`.
+- A `list` command asked for its list, and a row's `run` action, may **answer more than once**
+  while it runs (Ripcord 0.7.0), as Clean Keyboard counts down in its list: each answer a whole
+  JSON object on a line of its own, flushed, each shown in the place of the one before. The
+  timeout counts only until the first. From then on Ripcord stops the command with SIGTERM when
+  the list is left, the panel hides or Ripcord quits, so `exec` what a wrapper starts, and end
+  when your parent goes. Its request then holds `"lines": true`: an older Ripcord sends none,
+  waits for the exit and reads one answer, so answer once without it. A command that fails
+  after it showed answers has its list left.
 - No other action type runs yet. A row whose actions all have other types is left out.
 - A **form** is what a `form` command answers, or a `run` action:
   `{"form": {"submit": "Save", "data": {…}, "fields": [{"name": "title", "type": "text", "title":
