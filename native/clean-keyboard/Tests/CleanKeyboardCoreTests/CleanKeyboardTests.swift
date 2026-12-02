@@ -86,12 +86,14 @@ import Testing
   }
 
   @Test func writesTheDurationsAsOneLine() {
-    func row(_ title: String, _ seconds: Int) -> String {
-      #"{"actions":[{"action":"lock","data":{"seconds":\#(seconds)},"icon":"lock","title":"Lock Keyboard","type":"run"}],"id":"\#(seconds)","title":"\#(title)"}"#
+    func row(_ title: String, _ seconds: Int, _ icon: String) -> String {
+      #"{"actions":[{"action":"lock","data":{"seconds":\#(seconds)},"icon":"lock","title":"Lock Keyboard","type":"run"}],"icon":{"name":"\#(icon)"},"id":"\#(seconds)","title":"\#(title)"}"#
     }
     let rows = [
-      row("15 seconds", 15), row("30 seconds", 30), row("1 minute", 60), row("2 minutes", 120),
-      row("5 minutes", 300), row("1 hour", 3600), row("24 hours", 86_400), row("Forever", 0),
+      row("15 seconds", 15, "stopwatch"), row("30 seconds", 30, "stopwatch"),
+      row("1 minute", 60, "clock"), row("2 minutes", 120, "clock"), row("5 minutes", 300, "clock"),
+      row("1 hour", 3600, "hourglass"), row("24 hours", 86_400, "hourglass"),
+      row("Forever", 0, "infinity"),
     ].joined(separator: ",")
     let list =
       #""placeholder":"Lock keyboard for…","sections":[{"items":[\#(rows)],"title":"Durations"}]"#

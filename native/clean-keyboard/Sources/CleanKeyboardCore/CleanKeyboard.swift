@@ -66,6 +66,16 @@ public struct LockDuration: Equatable, Sendable {
   /// 0 for Forever.
   public let seconds: Int
 
+  /// The row's icon, by the unit its time is told in.
+  public var icon: String {
+    switch seconds {
+    case 0: "infinity"
+    case ..<60: "stopwatch"
+    case ..<3600: "clock"
+    default: "hourglass"
+    }
+  }
+
   public static let all = [
     LockDuration(title: "15 seconds", seconds: 15),
     LockDuration(title: "30 seconds", seconds: 30),
@@ -100,6 +110,8 @@ public struct Answer: Encodable, Equatable, Sendable {
   public struct Item: Encodable, Equatable, Sendable {
     public var id: String
     public var title: String
+    /// A name in Ripcord's icon table; one without it shows the extension's icon.
+    public var icon: [String: String]
     public var actions: [Action]
   }
 
@@ -117,7 +129,7 @@ public struct Answer: Encodable, Equatable, Sendable {
         title: "Durations",
         items: LockDuration.all.map {
           Item(
-            id: "\($0.seconds)", title: $0.title,
+            id: "\($0.seconds)", title: $0.title, icon: ["name": $0.icon],
             actions: [Action(data: Request.Payload(seconds: $0.seconds))])
         })
     ], placeholder: "Lock keyboard for…")
