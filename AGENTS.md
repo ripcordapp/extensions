@@ -82,7 +82,8 @@ A `list` command with an option:
 - `run` is the executable, relative to the folder, and its arguments, split at spaces.
 - `app` is optional, beside `icon`: the bundle identifier of the app the extension is for
   (`"app": "com.google.Chrome"` for Chrome's commands). Ripcord's onboarding offers such an
-  extension only on a Mac with that app; the Store lists it for everyone.
+  extension only on a Mac with that app; the Store lists it for everyone. Its commands stay out
+  of the root search on a Mac without the app.
 - `categories` is optional: the Store's filter lists the extension under each. Use Raycast's
   names: Applications, Communication, Data, Design Tools, Developer Tools, Documentation, Finance,
   Fun, Media, News, Productivity, Security, System, Web, Other.
@@ -95,7 +96,8 @@ A `list` command with an option:
   - A required field (`optional` left out) that's empty is asked for before the command runs.
 - `preferences` are optional: the extension's Options in Settings › Extensions. Their `type` is
   `text` or `file`, both a text field, or `app`, a dropdown of the installed apps whose value is
-  the app's path (an older Ripcord draws it as a text field). Each command gets them as set there, or at their
+  the app's path, or `dropdown`, one of its `data` (`title` and `value`, as an argument's); an
+  older Ripcord draws both as a text field. Each command gets them as set there, or at their
   `default`, with `~` expanded.
 
 ## Running a command
@@ -189,7 +191,12 @@ The panel closes before it runs. Answer one of these:
 - nothing;
 - `{"hud": "Copied"}`, a line shown over the screen;
 - `{"paste": "text"}`, pasted into the app the user was in (the clipboard is put back after);
-- both keys at once.
+- `{"copy": "text"}`, put on the clipboard;
+- a `hud` with either.
+
+Its manifest may name what Return does (`"action": "Paste Dummy Text"`, shown in the footer and
+⌘K) and a second way on ⌘Return (`"alternate": "Copy Dummy Text"`), which runs it with
+`"action": "alternate"` in the request. An older Ripcord shows neither.
 
 ## Writing the executable
 

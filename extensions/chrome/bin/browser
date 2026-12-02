@@ -106,9 +106,10 @@ case $command in
       exit 0
     }
     copy=$(mktemp) || exit 1
-    trap 'rm -f "$copy"' EXIT
-    cp "$history" "$copy" && rows=$(sqlite3 -readonly "$copy" "$query" 2>&1) || {
-      echo "Couldn't read $name's history: $(printf '%s\n' "$rows" | tail -1)" >&2
+    trap 'rm -f "$copy" "$copy.err"' EXIT
+    # What cp or sqlite3 said goes to a file: a warning mustn't join the rows.
+    { cp "$history" "$copy" && rows=$(sqlite3 -readonly "$copy" "$query"); } 2> "$copy.err" || {
+      echo "Couldn't read $name's history: $(tail -1 "$copy.err")" >&2
       exit 1
     }
     printf '%s\n' "$rows" | answer
