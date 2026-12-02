@@ -1,0 +1,79 @@
+#!/bin/sh
+# Lid Awake as a Ripcord extension: keeps the Mac awake with its lid closed, on battery too, as
+# the built-in did (Sources/Ripcord/LidAwake.swift in ripcordapp/ripcord). macOS sleeps a closed
+# Mac on battery whatever an app asks, unless `pmset -a disablesleep 1` is set, which takes
+# root: the sudoers rule Ripcord installs for this extension's `privileged:` lines lets exactly
+# that, and its `0`, run without a password. `lid-awake` is the background command, whose
+# process Ripcord owns and stops; sleep is let again however it ends.
+pmset=${RIPCORD_PMSET:-/usr/bin/pmset}
+sudo=${RIPCORD_SUDO:-/usr/bin/sudo}
+off() { "$sudo" -n "$pmset" -a disablesleep 0 > /dev/null 2>&1; }
+
+# The manifest's `cleanup`: after the process has ended for any reason, one killed outright
+# too, and at launch after Ripcord went without quitting.
+[ "$1" != cleanup ] || { off; exit; }
+
+. "$(dirname "$0")/common.sh"
+
+# On battery, at or below this percent it turns itself off; 0 never does.
+limit=$(get preferences.low-battery)
+case $limit in "" | *[!0-9]*) limit=10 ;; esac
+# The internal battery's percent when it's in use and that low.
+low() {
+  "$pmset" -g batt | awk -v limit="$limit" '
+    /Battery Power/ { inuse = 1 }
+    /InternalBattery/ && match($0, /[0-9]+%/) { percent = substr($0, RSTART, RLENGTH - 1) }
+    END {
+      if (!inuse || limit + 0 == 0 || percent == "" || percent + 0 > limit + 0) exit 1
+      print percent
+    }'
+}
+
+# Lets the Mac sleep again and ends. When pmset refuses, it says so: sleep would otherwise
+# stay disabled with nothing showing it.
+leave() {
+  off || fail "Lid Awake couldn't let the Mac sleep again. Run “sudo pmset -a disablesleep 0” in Terminal."
+  exit 0
+}
+
+case $(get command) in
+  lid-awake)
+    # The line the rule names, whatever pmset is run.
+    "$sudo" -n -l /usr/bin/pmset -a disablesleep 1 > /dev/null 2>&1 ||
+      fail "Lid Awake needs a one-time administrator password. Allow it under Settings › Extensions › Lid Awake."
+    percent=$(low) &&
+      fail "The battery is at $percent%, at or below Lid Awake's limit of $limit%."
+    ends
+
+    # Before sleep is disabled, so no signal finds it disabled with nothing to put it back.
+    trap leave TERM INT HUP
+    "$sudo" -n "$pmset" -a disablesleep 1 > /dev/null 2>&1 ||
+      fail "macOS didn't let Ripcord disable sleep."
+    status='"subtitle":"Until turned off"'
+    [ -z "$end" ] || status="\"endsAt\":\"$(iso "$end")\""
+    hud=
+    [ -n "$resume" ] || hud=',"hud":"Lid Awake is on"'
+    printf '{"status":{"title":"Lid Awake Is On",%s,"icon":{"name":"sun"}}%s}\n' "$status" "$hud"
+
+    while :; do
+      left=30
+      [ -z "$end" ] || left=$((end - $(date +%s)))
+      [ "$left" -gt 0 ] || break
+      pause $((left < 30 ? left : 30))
+      low > /dev/null && break
+      # Sleep was let again from elsewhere, as Sleep Timer does before it sleeps the Mac: it's
+      # off, and the row mustn't go on saying it's on.
+      "$pmset" -g | grep -q 'SleepDisabled[[:space:]]*0' && break
+    done
+    leave
+    ;;
+  turn-off-lid-awake)
+    if [ -n "$(get running.lid-awake)" ]; then
+      echo '{"background":{"stop":"lid-awake"},"hud":"Lid Awake is off"}'
+    else
+      # Not on: sleep is let again all the same, should anything have left it disabled.
+      off
+      echo '{"hud":"Lid Awake is off"}'
+    fi
+    ;;
+esac

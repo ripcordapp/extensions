@@ -1,0 +1,96 @@
+-- not allowed yet
+Lid Awake needs a one-time administrator password. Allow it under Settings › Extensions › Lid Awake.
+exit 1
+sudo -n -l /usr/bin/pmset -a disablesleep 1
+
+-- for a minute, to the end
+{"status":{"title":"Lid Awake Is On","endsAt":"2026-12-03T10:01:00Z","icon":{"name":"sun"}},"hud":"Lid Awake is on"}
+clock +60
+sudo -n -l /usr/bin/pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 0
+
+-- no time that reads
+Type a time, as 1h 30m, 90m or 45s.
+exit 1
+sudo -n -l /usr/bin/pmset -a disablesleep 1
+
+-- until turned off, stopped
+{"status":{"title":"Lid Awake Is On","subtitle":"Until turned off","icon":{"name":"sun"}},"hud":"Lid Awake is on"}
+clock +30
+sudo -n -l /usr/bin/pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 0
+
+-- for 2 hours, stopped
+{"status":{"title":"Lid Awake Is On","endsAt":"2026-12-03T12:00:00Z","icon":{"name":"sun"}},"hud":"Lid Awake is on"}
+clock +30
+sudo -n -l /usr/bin/pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 0
+
+-- back after a relaunch with 100 seconds left, stopped
+{"status":{"title":"Lid Awake Is On","endsAt":"2026-12-03T10:01:40Z","icon":{"name":"sun"}}}
+clock +30
+sudo -n -l /usr/bin/pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 0
+
+-- back after a relaunch with 45 seconds left, to the end
+{"status":{"title":"Lid Awake Is On","endsAt":"2026-12-03T10:00:45Z","icon":{"name":"sun"}}}
+clock +45
+sudo -n -l /usr/bin/pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 0
+
+-- back after its time ran out
+sudo -n -l /usr/bin/pmset -a disablesleep 1
+
+-- on battery at the limit
+The battery is at 10%, at or below Lid Awake's limit of 10%.
+exit 1
+sudo -n -l /usr/bin/pmset -a disablesleep 1
+
+-- on battery at the limit, the option unset
+The battery is at 10%, at or below Lid Awake's limit of 10%.
+exit 1
+sudo -n -l /usr/bin/pmset -a disablesleep 1
+
+-- low but charging, stopped
+{"status":{"title":"Lid Awake Is On","subtitle":"Until turned off","icon":{"name":"sun"}},"hud":"Lid Awake is on"}
+clock +30
+sudo -n -l /usr/bin/pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 0
+
+-- low with the limit at Never, stopped
+{"status":{"title":"Lid Awake Is On","subtitle":"Until turned off","icon":{"name":"sun"}},"hud":"Lid Awake is on"}
+clock +30
+sudo -n -l /usr/bin/pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 0
+
+-- the battery runs low while it's on
+{"status":{"title":"Lid Awake Is On","subtitle":"Until turned off","icon":{"name":"sun"}},"hud":"Lid Awake is on"}
+clock +30
+sudo -n -l /usr/bin/pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 0
+
+-- sleep is let again from elsewhere
+{"status":{"title":"Lid Awake Is On","endsAt":"2026-12-03T12:00:00Z","icon":{"name":"sun"}},"hud":"Lid Awake is on"}
+clock +30
+sudo -n -l /usr/bin/pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 1
+sudo -n pmset -a disablesleep 0
+
+-- cleanup
+sudo -n pmset -a disablesleep 0
+
+-- turn off, while on
+{"background":{"stop":"lid-awake"},"hud":"Lid Awake is off"}
+
+-- turn off, while off
+{"hud":"Lid Awake is off"}
+sudo -n pmset -a disablesleep 0
+

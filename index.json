@@ -174,6 +174,52 @@
       ]
     },
     {
+      "name": "coffee",
+      "title": "Coffee",
+      "description": "Keep the Mac awake: until Decaffeinate, for a time, until a time of day, or while an app runs.",
+      "version": "0.1.0",
+      "author": "Ripcord",
+      "path": "extensions/coffee",
+      "permissions": [
+        "background",
+        "exec"
+      ],
+      "commands": [
+        {
+          "title": "Caffeinate",
+          "description": "Keep the Mac awake until Decaffeinate, or for the time in its field, as 1h 30m, 90m or 45."
+        },
+        {
+          "title": "Decaffeinate",
+          "description": "Let the Mac sleep again."
+        },
+        {
+          "title": "Toggle Caffeinate",
+          "description": "Keep the Mac awake, or let it sleep again when it's kept awake."
+        },
+        {
+          "title": "Caffeinate for ...",
+          "description": "Keep the Mac awake for whole hours, minutes and seconds."
+        },
+        {
+          "title": "Caffeinate Until",
+          "description": "Keep the Mac awake until a time of day, as 5pm or 17:30."
+        },
+        {
+          "title": "Caffeinate While",
+          "description": "Keep the Mac awake while an app you pick is running."
+        },
+        {
+          "title": "Caffeinate Status",
+          "description": "Say whether the Mac is kept awake, and for how long."
+        }
+      ],
+      "icon": "extensions/coffee/icon.png",
+      "categories": [
+        "System"
+      ]
+    },
+    {
       "name": "color-picker",
       "title": "Color Picker",
       "description": "Pick a color from anywhere on screen, keep the ones picked, and convert or name a color.",
@@ -315,6 +361,34 @@
       ]
     },
     {
+      "name": "lid-awake",
+      "title": "Lid Awake",
+      "description": "Keep the Mac awake with the lid closed, on battery too.",
+      "version": "0.1.0",
+      "author": "Ripcord",
+      "path": "extensions/lid-awake",
+      "permissions": [
+        "background",
+        "exec",
+        "privileged:/usr/bin/pmset -a disablesleep 0",
+        "privileged:/usr/bin/pmset -a disablesleep 1"
+      ],
+      "commands": [
+        {
+          "title": "Lid Awake",
+          "description": "Keep the Mac awake with the lid closed, until turned off or for the time in its field, as 2h."
+        },
+        {
+          "title": "Turn Off Lid Awake",
+          "description": "Let the Mac sleep again."
+        }
+      ],
+      "icon": "extensions/lid-awake/icon.png",
+      "categories": [
+        "System"
+      ]
+    },
+    {
       "name": "search-repositories",
       "title": "Git Repos",
       "description": "Find the Git repositories on this Mac and open one in Finder, your editor or its remote; clone one, or move one to the Trash.",
@@ -346,6 +420,52 @@
       "icon": "extensions/search-repositories/icon.png",
       "categories": [
         "Developer Tools"
+      ]
+    },
+    {
+      "name": "sleep-timer",
+      "title": "Sleep Timer",
+      "description": "Sleep the Mac, or turn its display off, after a while.",
+      "version": "0.1.0",
+      "author": "Ripcord",
+      "path": "extensions/sleep-timer",
+      "permissions": [
+        "background",
+        "exec"
+      ],
+      "commands": [
+        {
+          "title": "Sleep Timer",
+          "description": "Sleep the Mac, or turn its display off, after the time in its field, as 30m or 1h 30m."
+        },
+        {
+          "title": "Start 15 Minute Sleep Timer",
+          "description": "Sleep the Mac in 15 minutes."
+        },
+        {
+          "title": "Start 30 Minute Sleep Timer",
+          "description": "Sleep the Mac in 30 minutes."
+        },
+        {
+          "title": "Start 45 Minute Sleep Timer",
+          "description": "Sleep the Mac in 45 minutes."
+        },
+        {
+          "title": "Start 60 Minute Sleep Timer",
+          "description": "Sleep the Mac in 60 minutes."
+        },
+        {
+          "title": "Start 90 Minute Sleep Timer",
+          "description": "Sleep the Mac in 90 minutes."
+        },
+        {
+          "title": "Stop Sleep Timer",
+          "description": "Stop the timer that's set."
+        }
+      ],
+      "icon": "extensions/sleep-timer/icon.png",
+      "categories": [
+        "System"
       ]
     }
   ]
