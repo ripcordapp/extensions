@@ -160,7 +160,8 @@
       "path": "extensions/color-picker",
       "permissions": [
         "native",
-        "files:~/Library/Application Support/Ripcord/colors.json"
+        "files:~/Library/Application Support/Ripcord/colors.json",
+        "files:~/Library/Application Support/Ripcord/color-picker-format"
       ],
       "commands": [
         {

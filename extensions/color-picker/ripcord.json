@@ -12,7 +12,8 @@
     "url": "https://github.com/ripcordapp/extensions/releases/download/color-picker-0.1.0/color-picker",
     "sha256": "995768502a7e2ee91a752bf1086b9aa203d28d92ddc1bb6cb245a30485193d2a"
   },
-  "permissions": ["native", "files:~/Library/Application Support/Ripcord/colors.json"],
+  "permissions": ["native", "files:~/Library/Application Support/Ripcord/colors.json",
+    "files:~/Library/Application Support/Ripcord/color-picker-format"],
   "preferences": [
     { "name": "format", "type": "dropdown", "title": "Format",
       "description": "What Pick Color copies, and Color History copies with Return.", "default": "hex",
