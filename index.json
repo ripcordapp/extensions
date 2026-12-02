@@ -61,6 +61,27 @@
       ]
     },
     {
+      "name": "clean-keyboard",
+      "title": "Clean Keyboard",
+      "description": "Lock the keyboard for a set time to wipe it without pressing keys; ⌃U unlocks it early.",
+      "version": "0.1.0",
+      "author": "Ripcord",
+      "path": "extensions/clean-keyboard",
+      "permissions": [
+        "native"
+      ],
+      "commands": [
+        {
+          "title": "Lock Keyboard",
+          "description": "Lock your keyboard to clean it easily"
+        }
+      ],
+      "icon": "extensions/clean-keyboard/icon.png",
+      "categories": [
+        "System"
+      ]
+    },
+    {
       "name": "cleanshot",
       "title": "CleanShot X",
       "description": "Capture, record and annotate with CleanShot X, through its URL scheme.",
