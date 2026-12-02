@@ -13,3 +13,5 @@ jobs:
         run: python3 scripts/build-index.py --check
       - name: Each extension answers as recorded
         run: sh tests/run.sh
+      - name: The executables' own tests pass
+        run: for package in native/*/; do swift test --package-path "$package" || exit 1; done
