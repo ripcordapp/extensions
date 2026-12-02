@@ -5,7 +5,7 @@
       "name": "bookmarks",
       "title": "Bookmarks",
       "description": "Search, add, edit, move and delete the bookmarks kept in a Markdown file, as links under # headings.",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "author": "Ripcord",
       "path": "extensions/bookmarks",
       "permissions": [
@@ -173,9 +173,9 @@
     },
     {
       "name": "dummy-text",
-      "title": "Dummy Text",
+      "title": "Lorem Ipsum JP",
       "description": "Paste Japanese or English filler text of an exact length into the app you were in.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": "Ripcord",
       "path": "extensions/dummy-text",
       "permissions": [],
