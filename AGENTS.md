@@ -131,19 +131,31 @@ answer them all and ignore `query`.
 
 - An item needs `id` (unique in the answer; it keeps the selection) and `title`. `subtitle`,
   `keywords` and `tags` (small pills at the row's end) are optional.
-- A section's `title` is optional; without one it takes the extension's title.
+- A section's `title` is optional; without one it takes the extension's title. `"title": ""` gives it no
+  heading at all, as rows above a file's first heading have none.
 - An item's `"icon": {"dot": "blue"}` draws a filled dot in that color in place of the extension's
   icon: blue, green, yellow, orange, red, purple, pink or gray. Use it to mark a row's kind, as
   `extensions/http-status-codes` marks each code's class.
 - `open` takes any URL with a scheme (`https:`, `mailto:`, `x-apple.systempreferences:` …) or a
   path (`/…` or `~/…`). With `app`, an app's path, it opens there.
-- `copy` copies `text`.
+- `copy` copies `text`. `reveal` selects the file or folder at `target`, a path, in Finder.
 - An action of type `run` calls your executable again, with `"action"` (the name you gave it) and
   `"data"` (any JSON you gave it) in the request; a plain request has neither key. Answer the new
   list (`sections`), a `hud` line, both, a `form`, or nothing: with no list, Ripcord asks for the
   list again. `"style": "destructive"` draws it red; `"confirm": "Delete “X”?"` asks first.
   Identify a row by something you can check again (`extensions/bookmarks` hands back the line's
   number and text, and refuses when the file no longer matches), since the list may be old.
+- A `run` action can also answer `{"menu": {"title": "Move to Group", "actions": […]}}`: those
+  actions take the ⌘K menu's place, as a submenu does. Read what they're made from as it's asked
+  for, not into every row (see `extensions/bookmarks`' Move to Group…).
+- An action's `"icon"` names its icon in the menu (`pencil`, `link`, `safari`, `folder`, `trash`,
+  `number`, `arrow.turn.up.right` … the names in Ripcord's `Tabler.swift`); without one, or with a
+  name Ripcord doesn't have, it gets its type's. `"section": true` draws a line above it.
+- Beside `sections`, a list can give its own words: `"placeholder"` for the search field,
+  `"empty"` for a list with no rows and `"noMatch"` for one where nothing matches, `{query}` in it
+  standing for what's typed. `"match": "contains"` keeps the rows that hold what's typed, in your
+  order, rather than matching fuzzily with the best first: use it for a list read in a file's
+  order.
 - No other action type runs yet. A row whose actions all have other types is left out.
 - A **form** is what a `form` command answers, or a `run` action:
   `{"form": {"submit": "Save", "data": {…}, "fields": [{"name": "title", "type": "text", "title":
@@ -151,7 +163,12 @@ answer them all and ignore `query`.
   `text`, `textarea`, `dropdown` (with `options` of `title` and `value`) and `checkbox` (`"true"`
   or `"false"`, with a `label`). ⌘Return runs you again with `"action": "submit"`, the values
   as `arguments` and the form's `data`. Answer `{"errors": {"title": "Enter a title."}}` to keep
-  the form with a line under a field, a `hud`, a list, or nothing. Write files through a temporary
+  the form with a line under a field, a `hud`, a list, or nothing; or a `form` again, with a `hud`
+  saying why, when what the form was made from changed meanwhile: it takes the open one's place, so
+  fill it with the `arguments` you were sent. A field's `"when": {"group": "new"}` shows it only
+  while the field `group` holds `new`; an option's `"section": true` draws a line above it. A
+  `form` command's unfinished form is kept as a draft and listed under Drafts: you're then asked
+  for the form with what it held as `arguments`, and fill it from them. Write files through a temporary
   file beside them and `mv`, and write nothing when you answer errors (see `extensions/bookmarks`).
 - An action may give a `shortcut`, as `"cmd+shift+c"` (modifiers `ctrl`, `opt`, `shift`, `cmd`,
   then one key; ⌘ or ⌃ must be among them). It shows in the ⌘K menu and runs from the list. The

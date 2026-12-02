@@ -10,9 +10,36 @@ function json(s) {
 }
 function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
 function fail(message) { print message > "/dev/stderr"; exit 1 }
-# The line or the group isn't where the list or the form had it: nothing is written.
+# The line isn't where the list had it: nothing is written, and the list shows the file as it is.
 function changed() {
-  fail("The bookmarks file changed; open the " (V["command"] == "add" ? "form" : "list") " again.")
+  printf "{\"hud\":%s,", json(ENVIRON["NAME"] " changed since it was read; the list now shows it as it is.")
+  sections(); print "}"
+  exit 0
+}
+# The Group a form's fields chose, against the file as it is now: the heading on that line, or
+# the first of that name; one that's gone becomes a new group of its name, as the built-in has it.
+function regroup(    group, line, title, k) {
+  group = V["arguments.group"]; newgroup = V["arguments.newGroup"]
+  if (group == "" || group == "0" || group == "new") return group == "" ? "0" : group
+  line = group + 0; title = substr(group, length(line) + 2)
+  if (is_heading(line, title)) return group
+  for (k = 1; k <= nh; k++) if (HT[HL[k]] == title) return HL[k] ":" title
+  newgroup = title
+  return "new"
+}
+# The form again with what was typed, set against the file as it is now so ⌘↵ can save: the
+# bookmark being edited found by its line, or as the one line with its text.
+function reform(editing,    i, found, count, group, data) {
+  found = 0; count = 0
+  if (editing) {
+    for (i = 1; i <= n; i++) if ((i in bookmarked) && T[i] == V["data.text"]) { count++; if (!found || i == line) found = i }
+    if (count > 1 && found != line) found = 0
+  }
+  group = regroup()
+  data = found ? sprintf("\"data\":{\"line\":%d,\"text\":%s},", found, json(T[found])) : ""
+  form(data, V["arguments.title"], V["arguments.url"], V["arguments.description"], group, newgroup, \
+    ENVIRON["NAME"] (editing && !found ? " changed, and the bookmark being edited isn't in it any more. Saving now adds it as a new one." : " changed since the form opened. Check the group, then save again."))
+  exit 0
 }
 # What's wrong with a field, shown under it; the form stays and nothing is written.
 function invalid(name, message) { printf "{\"errors\":{\"%s\":%s}}\n", name, json(message); exit 0 }
@@ -234,7 +261,7 @@ function place(text, original, target, title,    placed, count, last, i, k, foll
 function chosen(group,    line) {
   if (group == "0") return 0
   line = group + 0
-  if (!is_heading(line, substr(group, length(line) + 2))) changed()
+  if (!is_heading(line, substr(group, length(line) + 2))) reform(original)
   return line
 }
 function save(    i) {
@@ -244,6 +271,7 @@ function save(    i) {
 }
 
 function sections(    k, i, shown, first, subtitle, data) {
+  printf "\"match\":\"contains\",\"empty\":%s,\"noMatch\":%s,", json("Bookmarks you keep in " ENVIRON["NAME"] ", set under Settings › Extensions › Bookmarks, show up here, one “- [Title](URL)” per line under “# Group” headings."), json("No bookmark matches “{query}”.")
   printf "\"sections\":["
   shown = -1
   for (k = 1; k <= nb; k++) {
@@ -252,20 +280,21 @@ function sections(    k, i, shown, first, subtitle, data) {
     if (subtitle == "") subtitle = BU[i]
     # By the line of the heading, so two headings of the same name stay apart.
     if (BG[i] != shown) {
-      printf "%s{\"title\":%s,\"items\":[", (shown < 0 ? "" : "]},"), json(BG[i] ? HT[BG[i]] : "Bookmarks")
+      printf "%s{\"title\":%s,\"items\":[", (shown < 0 ? "" : "]},"), json(BG[i] ? HT[BG[i]] : "")
       shown = BG[i]; first = 1
     }
     # The line and its text, checked against the file before it's changed.
     data = sprintf("{\"line\":%d,\"text\":%s}", i, json(T[i]))
     # The URL as a keyword, so typing part of it finds the bookmark, as the built-in does.
     printf "%s{\"id\":\"%d\",\"title\":%s,\"subtitle\":%s,\"keywords\":[%s],\"actions\":[", (first ? "" : ","), i, json(BT[i]), json(subtitle), json(BU[i])
-    printf "{\"title\":\"Open in Browser\",\"type\":\"open\",\"target\":%s},", json(BU[i])
-    printf "{\"title\":\"Copy URL\",\"type\":\"copy\",\"text\":%s,\"shortcut\":\"cmd+c\"},", json(BU[i])
+    # The built-in's menu: its titles, icons, keys and lines. Delete isn't asked first, as there.
+    printf "{\"title\":\"Open in Browser\",\"type\":\"open\",\"target\":%s,\"icon\":\"safari\"},", json(BU[i])
+    printf "{\"title\":\"Copy URL\",\"type\":\"copy\",\"text\":%s,\"icon\":\"link\",\"shortcut\":\"cmd+c\"},", json(BU[i])
     printf "{\"title\":\"Copy Title\",\"type\":\"copy\",\"text\":%s,\"shortcut\":\"cmd+shift+c\"},", json(BT[i])
-    printf "{\"title\":\"Edit Bookmark\",\"type\":\"run\",\"action\":\"edit\",\"data\":%s,\"shortcut\":\"cmd+e\"},", data
-    printf "{\"title\":\"Move to Group…\",\"type\":\"run\",\"action\":\"move\",\"data\":%s,\"shortcut\":\"cmd+m\"},", data
-    printf "{\"title\":\"Delete Bookmark\",\"type\":\"run\",\"action\":\"delete\",\"data\":%s,\"style\":\"destructive\",\"confirm\":%s,\"shortcut\":\"ctrl+x\"},", data, json("Delete “" BT[i] "”?")
-    printf "{\"title\":\"Show Bookmarks File's Folder in Finder\",\"type\":\"open\",\"target\":%s,\"shortcut\":\"cmd+shift+o\"}]}", json(ENVIRON["FOLDER"])
+    printf "{\"title\":\"Edit Bookmark\",\"type\":\"run\",\"action\":\"edit\",\"data\":%s,\"icon\":\"pencil\",\"section\":true,\"shortcut\":\"cmd+e\"},", data
+    printf "{\"title\":\"Move to Group…\",\"type\":\"run\",\"action\":\"move\",\"data\":%s,\"icon\":\"arrow.turn.up.right\",\"shortcut\":\"cmd+m\"},", data
+    printf "{\"title\":\"Delete Bookmark\",\"type\":\"run\",\"action\":\"delete\",\"data\":%s,\"style\":\"destructive\",\"shortcut\":\"ctrl+x\"},", data
+    printf "{\"title\":\"Reveal Bookmarks File in Finder\",\"type\":\"reveal\",\"target\":%s,\"section\":true,\"shortcut\":\"cmd+shift+o\"}]}", json(ENVIRON["FILE"])
     first = 0
   }
   printf "%s]", (shown < 0 ? "" : "]}")
@@ -274,18 +303,18 @@ function sections(    k, i, shown, first, subtitle, data) {
 function field(name, title, text, placeholder) {
   return sprintf("{\"name\":\"%s\",\"type\":\"text\",\"title\":\"%s\"%s,\"value\":%s}", name, title, (placeholder == "" ? "" : ",\"placeholder\":\"" placeholder "\""), json(text))
 }
-# The Group dropdown: No group, then the file's headings; without No group and the heading on
-# line except when that's given, as Move to Group lists them.
-function groups(selected, except,    k, options) {
-  options = except < 0 ? "{\"title\":\"No group\",\"value\":\"0\"}" : ""
-  for (k = 1; k <= nh; k++)
-    if (HL[k] != except) options = options (options == "" ? "" : ",") sprintf("{\"title\":%s,\"value\":%s}", json(HT[HL[k]]), json(HL[k] ":" HT[HL[k]]))
-  return sprintf("{\"name\":\"group\",\"type\":\"dropdown\",\"title\":\"Group\"%s,\"options\":[%s]}", (selected == "" ? "" : ",\"value\":" json(selected)), options)
+# The Group dropdown: No group, the file's headings, then New Group… under a line.
+function groups(selected,    k, options) {
+  options = "{\"title\":\"No group\",\"value\":\"0\"}"
+  for (k = 1; k <= nh; k++) options = options sprintf(",{\"title\":%s,\"value\":%s}", json(HT[HL[k]]), json(HL[k] ":" HT[HL[k]]))
+  options = options ",{\"title\":\"New Group…\",\"value\":\"new\",\"section\":true}"
+  return sprintf("{\"name\":\"group\",\"type\":\"dropdown\",\"title\":\"Group\",\"value\":%s,\"options\":[%s]}", json(selected), options)
 }
-# The built-in's form: its fields, their order and its placeholders. New Group is always there,
-# as a form can't show a field only for one choice: a name in it goes before Group.
-function form(data, title, url, description, group) {
-  printf "{\"form\":{\"submit\":\"Save Bookmark\",%s\"fields\":[%s,%s,%s,{\"type\":\"separator\"},%s,%s]}}\n", data, field("title", "Title", title), field("url", "URL", url), field("description", "Description", description, "Optional description"), groups(group, -1), field("newGroup", "New Group", "", "Group name")
+# The built-in's form: its fields, their order and its placeholders, New Group's name asked for
+# only once New Group… is chosen; with a line to show over the screen when the file changed.
+function form(data, title, url, description, group, name, hud,    named) {
+  named = field("newGroup", "New Group", name, "Group name"); sub(/}$/, ",\"when\":{\"group\":\"new\"}}", named)
+  printf "{%s\"form\":{\"submit\":\"Save Bookmark\",%s\"fields\":[%s,%s,%s,{\"type\":\"separator\"},%s,%s]}}\n", (hud == "" ? "" : "\"hud\":" json(hud) ","), data, field("title", "Title", title), field("url", "URL", url), field("description", "Description", description, "Optional description"), groups(group), named
 }
 
 { T[++n] = $0 }
@@ -303,6 +332,12 @@ END {
 
   if (action == "" || action == "null") {
     if (V["command"] != "add") { printf "{"; sections(); print "}"; exit }
+    # A draft kept from last time, handed back as the fields' values: its group found again.
+    if ("arguments.title" in V) {
+      group = regroup()
+      form("", V["arguments.title"], V["arguments.url"], V["arguments.description"], group, newgroup, "")
+      exit
+    }
     # The front browser's tab, its URL on the first line and its title after: web pages and
     # files only, as a new tab's chrome://newtab isn't a bookmark.
     tab = ENVIRON["TAB"]; gsub(/^[ \t\r\n]+|[ \t\r\n]+$/, "", tab)
@@ -310,43 +345,53 @@ END {
     url = i ? substr(tab, 1, i - 1) : tab
     title = i ? substr(tab, i) : ""; sub(/^[ \t\r\n]+/, "", title)
     if (tolower(url) !~ /^(https?|file):/) url = title = ""
-    form("", title, url, "", "0")
+    form("", title, url, "", "0", "", "")
     exit
   }
   if (action == "delete") {
     if (line < 1 || line > n || T[line] != V["data.text"]) changed()
     remove(line, (line in bookmarked) ? block(line) : line)
     save(); scan()
-    printf "{\"hud\":\"Bookmark deleted\","; sections(); print "}"
+    # No line over the screen: the row going is the answer, as it was built in.
+    printf "{"; sections(); print "}"
     exit
   }
 
+  if (action == "to") {
+    # Move to Group's choice: the line as written, under the heading if it's still that one.
+    if (!(line in bookmarked) || T[line] != V["data.text"]) changed()
+    target = V["data.group"] + 0
+    if (!is_heading(target, substr(V["data.group"], length(target) + 2))) changed()
+    place(T[line], line, target, "")
+    save()
+    exit
+  }
   original = 0
   if ("data.line" in V || action != "submit") {
-    if (!(line in bookmarked) || T[line] != V["data.text"]) changed()
+    if (!(line in bookmarked) || T[line] != V["data.text"]) { if (action == "submit") reform(1); changed() }
     original = line
   }
   data = sprintf("\"data\":{\"line\":%d,\"text\":%s},", line, json(T[line]))
   if (action == "edit") {
     # Saving would drop what the form can't show, such as a link title or a note after it.
     if (!editable(line)) fail("This bookmark's line has text the form doesn't show, which saving would drop; edit it in " ENVIRON["NAME"] " instead.")
-    form(data, BT[line], BU[line], BD[line], BG[line] ? BG[line] ":" HT[BG[line]] : "0")
+    form(data, BT[line], BU[line], BD[line], BG[line] ? BG[line] ":" HT[BG[line]] : "0", "", "")
     exit
   }
   if (action == "move") {
+    # The built-in's menu: every heading but the bookmark's own, read as it opens.
     if (nh - (BG[line] > 0) < 1) fail("There's no other group to move it to; add a # heading first.")
-    printf "{\"form\":{\"title\":\"Move to Group\",\"submit\":\"Move Bookmark\",%s\"fields\":[%s]}}\n", data, groups("", BG[line])
+    printf "{\"menu\":{\"title\":\"Move to Group\",\"actions\":["
+    first = 1
+    for (k = 1; k <= nh; k++) if (HL[k] != BG[line]) {
+      printf "%s{\"title\":%s,\"type\":\"run\",\"action\":\"to\",\"icon\":\"number\",\"data\":{\"line\":%d,\"text\":%s,\"group\":%s}}", (first ? "" : ","), json(HT[HL[k]]), line, json(T[line]), json(HL[k] ":" HT[HL[k]])
+      first = 0
+    }
+    print "]}}"
     exit
   }
   if (action != "submit") fail("Bookmarks has no action “" action "”.")
 
-  # Move to Group's form has the group alone: the line goes as written.
-  if (!("arguments.title" in V)) {
-    if (!original) changed()
-    place(T[line], line, chosen(V["arguments.group"]), "")
-    save()
-    exit
-  }
   title = trim(V["arguments.title"]); url = trim(V["arguments.url"])
   description = trim(V["arguments.description"]); group = trim(V["arguments.newGroup"])
   if (original && !editable(original)) fail("This bookmark's line has text the form doesn't show; edit it in " ENVIRON["NAME"] " instead.")
@@ -356,9 +401,9 @@ END {
   # Saved only as it reads back: a stray bracket would change what the line means.
   if (!parse(text, B) || B["title"] != title || B["url"] != url || B["description"] != description || text ~ /[\r\n]/)
     invalid("title", "That title or URL can't be written as a Markdown link; take out brackets or parentheses that don't pair up.")
-  if (group == "") target = chosen(V["arguments.group"])
+  if (V["arguments.group"] != "new") target = chosen(V["arguments.group"])
   else {
-    if (heading("# " group) != group) invalid("newGroup", "A new group needs a name on one line.")
+    if (group == "" || heading("# " group) != group) invalid("newGroup", "A new group needs a name on one line.")
     # One by that name already: there, rather than a second heading of the same name.
     target = -1
     for (k = nh; k >= 1; k--) if (HT[HL[k]] == group) target = HL[k]

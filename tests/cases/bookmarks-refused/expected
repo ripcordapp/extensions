@@ -1,6 +1,5 @@
 == delete: the line holds something else
-The bookmarks file changed; open the list again.
-[exit 1]
+{"hud":"bookmarks.md changed since it was read; the list now shows it as it is.","match":"contains","empty":"Bookmarks you keep in bookmarks.md, set under Settings › Extensions › Bookmarks, show up here, one “- [Title](URL)” per line under “# Group” headings.","noMatch":"No bookmark matches “{query}”.","sections":[{"title":"Docs","items":[{"id":"4","title":"Swift","subtitle":"swift.org","keywords":["https://swift.org"],"actions":[{"title":"Open in Browser","type":"open","target":"https://swift.org","icon":"safari"},{"title":"Copy URL","type":"copy","text":"https://swift.org","icon":"link","shortcut":"cmd+c"},{"title":"Copy Title","type":"copy","text":"Swift","shortcut":"cmd+shift+c"},{"title":"Edit Bookmark","type":"run","action":"edit","data":{"line":4,"text":"- [Swift](https://swift.org)"},"icon":"pencil","section":true,"shortcut":"cmd+e"},{"title":"Move to Group…","type":"run","action":"move","data":{"line":4,"text":"- [Swift](https://swift.org)"},"icon":"arrow.turn.up.right","shortcut":"cmd+m"},{"title":"Delete Bookmark","type":"run","action":"delete","data":{"line":4,"text":"- [Swift](https://swift.org)"},"style":"destructive","shortcut":"ctrl+x"},{"title":"Reveal Bookmarks File in Finder","type":"reveal","target":"ROOT/home/bookmarks.md","section":true,"shortcut":"cmd+shift+o"}]}]},{"title":"Sub","items":[{"id":"7","title":"Sub","subtitle":"sub.example","keywords":["https://sub.example"],"actions":[{"title":"Open in Browser","type":"open","target":"https://sub.example","icon":"safari"},{"title":"Copy URL","type":"copy","text":"https://sub.example","icon":"link","shortcut":"cmd+c"},{"title":"Copy Title","type":"copy","text":"Sub","shortcut":"cmd+shift+c"},{"title":"Edit Bookmark","type":"run","action":"edit","data":{"line":7,"text":"- [Sub](https://sub.example)"},"icon":"pencil","section":true,"shortcut":"cmd+e"},{"title":"Move to Group…","type":"run","action":"move","data":{"line":7,"text":"- [Sub](https://sub.example)"},"icon":"arrow.turn.up.right","shortcut":"cmd+m"},{"title":"Delete Bookmark","type":"run","action":"delete","data":{"line":7,"text":"- [Sub](https://sub.example)"},"style":"destructive","shortcut":"ctrl+x"},{"title":"Reveal Bookmarks File in Finder","type":"reveal","target":"ROOT/home/bookmarks.md","section":true,"shortcut":"cmd+shift+o"}]}]},{"title":"Tools","items":[{"id":"10","title":"Raycast","subtitle":"Launcher","keywords":["https://raycast.com"],"actions":[{"title":"Open in Browser","type":"open","target":"https://raycast.com","icon":"safari"},{"title":"Copy URL","type":"copy","text":"https://raycast.com","icon":"link","shortcut":"cmd+c"},{"title":"Copy Title","type":"copy","text":"Raycast","shortcut":"cmd+shift+c"},{"title":"Edit Bookmark","type":"run","action":"edit","data":{"line":10,"text":"  * [x] [Raycast](https://raycast.com) - Launcher"},"icon":"pencil","section":true,"shortcut":"cmd+e"},{"title":"Move to Group…","type":"run","action":"move","data":{"line":10,"text":"  * [x] [Raycast](https://raycast.com) - Launcher"},"icon":"arrow.turn.up.right","shortcut":"cmd+m"},{"title":"Delete Bookmark","type":"run","action":"delete","data":{"line":10,"text":"  * [x] [Raycast](https://raycast.com) - Launcher"},"style":"destructive","shortcut":"ctrl+x"},{"title":"Reveal Bookmarks File in Finder","type":"reveal","target":"ROOT/home/bookmarks.md","section":true,"shortcut":"cmd+shift+o"}]}]}]}
 -- file
 Notes.
 
@@ -13,8 +12,7 @@ Notes.
 # Tools
   * [x] [Raycast](https://raycast.com) - Launcher
 == delete: the line is past the end
-The bookmarks file changed; open the list again.
-[exit 1]
+{"hud":"bookmarks.md changed since it was read; the list now shows it as it is.","match":"contains","empty":"Bookmarks you keep in bookmarks.md, set under Settings › Extensions › Bookmarks, show up here, one “- [Title](URL)” per line under “# Group” headings.","noMatch":"No bookmark matches “{query}”.","sections":[{"title":"Docs","items":[{"id":"4","title":"Swift","subtitle":"swift.org","keywords":["https://swift.org"],"actions":[{"title":"Open in Browser","type":"open","target":"https://swift.org","icon":"safari"},{"title":"Copy URL","type":"copy","text":"https://swift.org","icon":"link","shortcut":"cmd+c"},{"title":"Copy Title","type":"copy","text":"Swift","shortcut":"cmd+shift+c"},{"title":"Edit Bookmark","type":"run","action":"edit","data":{"line":4,"text":"- [Swift](https://swift.org)"},"icon":"pencil","section":true,"shortcut":"cmd+e"},{"title":"Move to Group…","type":"run","action":"move","data":{"line":4,"text":"- [Swift](https://swift.org)"},"icon":"arrow.turn.up.right","shortcut":"cmd+m"},{"title":"Delete Bookmark","type":"run","action":"delete","data":{"line":4,"text":"- [Swift](https://swift.org)"},"style":"destructive","shortcut":"ctrl+x"},{"title":"Reveal Bookmarks File in Finder","type":"reveal","target":"ROOT/home/bookmarks.md","section":true,"shortcut":"cmd+shift+o"}]}]},{"title":"Sub","items":[{"id":"7","title":"Sub","subtitle":"sub.example","keywords":["https://sub.example"],"actions":[{"title":"Open in Browser","type":"open","target":"https://sub.example","icon":"safari"},{"title":"Copy URL","type":"copy","text":"https://sub.example","icon":"link","shortcut":"cmd+c"},{"title":"Copy Title","type":"copy","text":"Sub","shortcut":"cmd+shift+c"},{"title":"Edit Bookmark","type":"run","action":"edit","data":{"line":7,"text":"- [Sub](https://sub.example)"},"icon":"pencil","section":true,"shortcut":"cmd+e"},{"title":"Move to Group…","type":"run","action":"move","data":{"line":7,"text":"- [Sub](https://sub.example)"},"icon":"arrow.turn.up.right","shortcut":"cmd+m"},{"title":"Delete Bookmark","type":"run","action":"delete","data":{"line":7,"text":"- [Sub](https://sub.example)"},"style":"destructive","shortcut":"ctrl+x"},{"title":"Reveal Bookmarks File in Finder","type":"reveal","target":"ROOT/home/bookmarks.md","section":true,"shortcut":"cmd+shift+o"}]}]},{"title":"Tools","items":[{"id":"10","title":"Raycast","subtitle":"Launcher","keywords":["https://raycast.com"],"actions":[{"title":"Open in Browser","type":"open","target":"https://raycast.com","icon":"safari"},{"title":"Copy URL","type":"copy","text":"https://raycast.com","icon":"link","shortcut":"cmd+c"},{"title":"Copy Title","type":"copy","text":"Raycast","shortcut":"cmd+shift+c"},{"title":"Edit Bookmark","type":"run","action":"edit","data":{"line":10,"text":"  * [x] [Raycast](https://raycast.com) - Launcher"},"icon":"pencil","section":true,"shortcut":"cmd+e"},{"title":"Move to Group…","type":"run","action":"move","data":{"line":10,"text":"  * [x] [Raycast](https://raycast.com) - Launcher"},"icon":"arrow.turn.up.right","shortcut":"cmd+m"},{"title":"Delete Bookmark","type":"run","action":"delete","data":{"line":10,"text":"  * [x] [Raycast](https://raycast.com) - Launcher"},"style":"destructive","shortcut":"ctrl+x"},{"title":"Reveal Bookmarks File in Finder","type":"reveal","target":"ROOT/home/bookmarks.md","section":true,"shortcut":"cmd+shift+o"}]}]}]}
 -- file
 Notes.
 
@@ -27,8 +25,7 @@ Notes.
 # Tools
   * [x] [Raycast](https://raycast.com) - Launcher
 == edit: the line holds something else
-The bookmarks file changed; open the list again.
-[exit 1]
+{"hud":"bookmarks.md changed, and the bookmark being edited isn't in it any more. Saving now adds it as a new one.","form":{"submit":"Save Bookmark","fields":[{"name":"title","type":"text","title":"Title","value":"Swift"},{"name":"url","type":"text","title":"URL","value":"https://swift.org"},{"name":"description","type":"text","title":"Description","placeholder":"Optional description","value":""},{"type":"separator"},{"name":"group","type":"dropdown","title":"Group","value":"3:Docs","options":[{"title":"No group","value":"0"},{"title":"Docs","value":"3:Docs"},{"title":"Sub","value":"6:Sub"},{"title":"Tools","value":"9:Tools"},{"title":"New Group…","value":"new","section":true}]},{"name":"newGroup","type":"text","title":"New Group","placeholder":"Group name","value":"","when":{"group":"new"}}]}}
 -- file
 Notes.
 
@@ -41,8 +38,7 @@ Notes.
 # Tools
   * [x] [Raycast](https://raycast.com) - Launcher
 == move: the line holds something else
-The bookmarks file changed; open the list again.
-[exit 1]
+{"hud":"bookmarks.md changed since it was read; the list now shows it as it is.","match":"contains","empty":"Bookmarks you keep in bookmarks.md, set under Settings › Extensions › Bookmarks, show up here, one “- [Title](URL)” per line under “# Group” headings.","noMatch":"No bookmark matches “{query}”.","sections":[{"title":"Docs","items":[{"id":"4","title":"Swift","subtitle":"swift.org","keywords":["https://swift.org"],"actions":[{"title":"Open in Browser","type":"open","target":"https://swift.org","icon":"safari"},{"title":"Copy URL","type":"copy","text":"https://swift.org","icon":"link","shortcut":"cmd+c"},{"title":"Copy Title","type":"copy","text":"Swift","shortcut":"cmd+shift+c"},{"title":"Edit Bookmark","type":"run","action":"edit","data":{"line":4,"text":"- [Swift](https://swift.org)"},"icon":"pencil","section":true,"shortcut":"cmd+e"},{"title":"Move to Group…","type":"run","action":"move","data":{"line":4,"text":"- [Swift](https://swift.org)"},"icon":"arrow.turn.up.right","shortcut":"cmd+m"},{"title":"Delete Bookmark","type":"run","action":"delete","data":{"line":4,"text":"- [Swift](https://swift.org)"},"style":"destructive","shortcut":"ctrl+x"},{"title":"Reveal Bookmarks File in Finder","type":"reveal","target":"ROOT/home/bookmarks.md","section":true,"shortcut":"cmd+shift+o"}]}]},{"title":"Sub","items":[{"id":"7","title":"Sub","subtitle":"sub.example","keywords":["https://sub.example"],"actions":[{"title":"Open in Browser","type":"open","target":"https://sub.example","icon":"safari"},{"title":"Copy URL","type":"copy","text":"https://sub.example","icon":"link","shortcut":"cmd+c"},{"title":"Copy Title","type":"copy","text":"Sub","shortcut":"cmd+shift+c"},{"title":"Edit Bookmark","type":"run","action":"edit","data":{"line":7,"text":"- [Sub](https://sub.example)"},"icon":"pencil","section":true,"shortcut":"cmd+e"},{"title":"Move to Group…","type":"run","action":"move","data":{"line":7,"text":"- [Sub](https://sub.example)"},"icon":"arrow.turn.up.right","shortcut":"cmd+m"},{"title":"Delete Bookmark","type":"run","action":"delete","data":{"line":7,"text":"- [Sub](https://sub.example)"},"style":"destructive","shortcut":"ctrl+x"},{"title":"Reveal Bookmarks File in Finder","type":"reveal","target":"ROOT/home/bookmarks.md","section":true,"shortcut":"cmd+shift+o"}]}]},{"title":"Tools","items":[{"id":"10","title":"Raycast","subtitle":"Launcher","keywords":["https://raycast.com"],"actions":[{"title":"Open in Browser","type":"open","target":"https://raycast.com","icon":"safari"},{"title":"Copy URL","type":"copy","text":"https://raycast.com","icon":"link","shortcut":"cmd+c"},{"title":"Copy Title","type":"copy","text":"Raycast","shortcut":"cmd+shift+c"},{"title":"Edit Bookmark","type":"run","action":"edit","data":{"line":10,"text":"  * [x] [Raycast](https://raycast.com) - Launcher"},"icon":"pencil","section":true,"shortcut":"cmd+e"},{"title":"Move to Group…","type":"run","action":"move","data":{"line":10,"text":"  * [x] [Raycast](https://raycast.com) - Launcher"},"icon":"arrow.turn.up.right","shortcut":"cmd+m"},{"title":"Delete Bookmark","type":"run","action":"delete","data":{"line":10,"text":"  * [x] [Raycast](https://raycast.com) - Launcher"},"style":"destructive","shortcut":"ctrl+x"},{"title":"Reveal Bookmarks File in Finder","type":"reveal","target":"ROOT/home/bookmarks.md","section":true,"shortcut":"cmd+shift+o"}]}]}]}
 -- file
 Notes.
 
@@ -55,8 +51,7 @@ Notes.
 # Tools
   * [x] [Raycast](https://raycast.com) - Launcher
 == add: the group isn't on its line any more
-The bookmarks file changed; open the form again.
-[exit 1]
+{"hud":"bookmarks.md changed since the form opened. Check the group, then save again.","form":{"submit":"Save Bookmark","fields":[{"name":"title","type":"text","title":"Title","value":"a"},{"name":"url","type":"text","title":"URL","value":"https://a.example"},{"name":"description","type":"text","title":"Description","placeholder":"Optional description","value":""},{"type":"separator"},{"name":"group","type":"dropdown","title":"Group","value":"new","options":[{"title":"No group","value":"0"},{"title":"Docs","value":"3:Docs"},{"title":"Sub","value":"6:Sub"},{"title":"Tools","value":"9:Tools"},{"title":"New Group…","value":"new","section":true}]},{"name":"newGroup","type":"text","title":"New Group","placeholder":"Group name","value":"Gone","when":{"group":"new"}}]}}
 -- file
 Notes.
 
@@ -185,6 +180,68 @@ Notes.
 
 # Tools
   * [x] [Raycast](https://raycast.com) - Launcher
+== New Group… chosen with no name
+{"errors":{"newGroup":"A new group needs a name on one line."}}
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== edit: the bookmark moved down a line, and is found again
+{"hud":"bookmarks.md changed since the form opened. Check the group, then save again.","form":{"submit":"Save Bookmark","data":{"line":5,"text":"- [Swift](https://swift.org)"},"fields":[{"name":"title","type":"text","title":"Title","value":"Swift2"},{"name":"url","type":"text","title":"URL","value":"https://swift.org"},{"name":"description","type":"text","title":"Description","placeholder":"Optional description","value":""},{"type":"separator"},{"name":"group","type":"dropdown","title":"Group","value":"4:Docs","options":[{"title":"No group","value":"0"},{"title":"Docs","value":"4:Docs"},{"title":"Sub","value":"7:Sub"},{"title":"Tools","value":"10:Tools"},{"title":"New Group…","value":"new","section":true}]},{"name":"newGroup","type":"text","title":"New Group","placeholder":"Group name","value":"","when":{"group":"new"}}]}}
+-- file
+Top
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== edit: two lines hold its text, so it isn't found
+{"hud":"bookmarks.md changed, and the bookmark being edited isn't in it any more. Saving now adds it as a new one.","form":{"submit":"Save Bookmark","fields":[{"name":"title","type":"text","title":"Title","value":"Swift2"},{"name":"url","type":"text","title":"URL","value":"https://swift.org"},{"name":"description","type":"text","title":"Description","placeholder":"Optional description","value":""},{"type":"separator"},{"name":"group","type":"dropdown","title":"Group","value":"3:Docs","options":[{"title":"No group","value":"0"},{"title":"Docs","value":"3:Docs"},{"title":"Sub","value":"6:Sub"},{"title":"Tools","value":"9:Tools"},{"title":"New Group…","value":"new","section":true}]},{"name":"newGroup","type":"text","title":"New Group","placeholder":"Group name","value":"","when":{"group":"new"}}]}}
+-- file
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+- [Swift](https://swift.org)
+== a draft handed back: its group found again by name, the tab not asked for
+{"form":{"submit":"Save Bookmark","fields":[{"name":"title","type":"text","title":"Title","value":"T"},{"name":"url","type":"text","title":"URL","value":"https://t.example"},{"name":"description","type":"text","title":"Description","placeholder":"Optional description","value":"d"},{"type":"separator"},{"name":"group","type":"dropdown","title":"Group","value":"9:Tools","options":[{"title":"No group","value":"0"},{"title":"Docs","value":"3:Docs"},{"title":"Sub","value":"6:Sub"},{"title":"Tools","value":"9:Tools"},{"title":"New Group…","value":"new","section":true}]},{"name":"newGroup","type":"text","title":"New Group","placeholder":"Group name","value":"","when":{"group":"new"}}]}}
+== a draft handed back: a new group's name stays, and No group
+{"form":{"submit":"Save Bookmark","fields":[{"name":"title","type":"text","title":"Title","value":"T"},{"name":"url","type":"text","title":"URL","value":"https://t.example"},{"name":"description","type":"text","title":"Description","placeholder":"Optional description","value":"d"},{"type":"separator"},{"name":"group","type":"dropdown","title":"Group","value":"new","options":[{"title":"No group","value":"0"},{"title":"Docs","value":"3:Docs"},{"title":"Sub","value":"6:Sub"},{"title":"Tools","value":"9:Tools"},{"title":"New Group…","value":"new","section":true}]},{"name":"newGroup","type":"text","title":"New Group","placeholder":"Group name","value":"Fresh","when":{"group":"new"}}]}}
+{"form":{"submit":"Save Bookmark","fields":[{"name":"title","type":"text","title":"Title","value":"T"},{"name":"url","type":"text","title":"URL","value":"https://t.example"},{"name":"description","type":"text","title":"Description","placeholder":"Optional description","value":"d"},{"type":"separator"},{"name":"group","type":"dropdown","title":"Group","value":"0","options":[{"title":"No group","value":"0"},{"title":"Docs","value":"3:Docs"},{"title":"Sub","value":"6:Sub"},{"title":"Tools","value":"9:Tools"},{"title":"New Group…","value":"new","section":true}]},{"name":"newGroup","type":"text","title":"New Group","placeholder":"Group name","value":"","when":{"group":"new"}}]}}
+== edit: re-formed with a new group chosen
+{"hud":"bookmarks.md changed since the form opened. Check the group, then save again.","form":{"submit":"Save Bookmark","data":{"line":5,"text":"- [Swift](https://swift.org)"},"fields":[{"name":"title","type":"text","title":"Title","value":"Swift2"},{"name":"url","type":"text","title":"URL","value":"https://swift.org"},{"name":"description","type":"text","title":"Description","placeholder":"Optional description","value":""},{"type":"separator"},{"name":"group","type":"dropdown","title":"Group","value":"new","options":[{"title":"No group","value":"0"},{"title":"Docs","value":"4:Docs"},{"title":"Sub","value":"7:Sub"},{"title":"Tools","value":"10:Tools"},{"title":"New Group…","value":"new","section":true}]},{"name":"newGroup","type":"text","title":"New Group","placeholder":"Group name","value":"Fresh","when":{"group":"new"}}]}}
+-- file
+Top
+Notes.
+
+# Docs
+- [Swift](https://swift.org)
+
+## Sub
+- [Sub](https://sub.example)
+
+# Tools
+  * [x] [Raycast](https://raycast.com) - Launcher
+== a draft handed back: its group gone becomes a new one
+{"form":{"submit":"Save Bookmark","fields":[{"name":"title","type":"text","title":"Title","value":"T"},{"name":"url","type":"text","title":"URL","value":"https://t.example"},{"name":"description","type":"text","title":"Description","placeholder":"Optional description","value":"d"},{"type":"separator"},{"name":"group","type":"dropdown","title":"Group","value":"new","options":[{"title":"No group","value":"0"},{"title":"Docs","value":"3:Docs"},{"title":"Sub","value":"6:Sub"},{"title":"Tools","value":"9:Tools"},{"title":"New Group…","value":"new","section":true}]},{"name":"newGroup","type":"text","title":"New Group","placeholder":"Group name","value":"Gone","when":{"group":"new"}}]}}
 == a new group in a file that ends in an open code block
 {"errors":{"newGroup":"The bookmarks file ends inside a code block that isn't closed; close it first."}}
 -- file
