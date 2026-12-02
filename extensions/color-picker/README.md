@@ -15,8 +15,10 @@ Ripcord's Color Picker as an extension, as the built-in had it.
   `color(display-p3 1 0 0)`) in every format, the one copied last first.
 
 Its options are the format colors are copied in, and whether a pick names the nearest CSS color.
-The colors are kept in `~/Library/Application Support/Ripcord/colors.json`, where the built-in
-kept them, so those picked before are still there.
+The colors are kept in `~/.config/ripcord/data/color-picker/colors.json` from 0.1.1. Those in
+`~/Library/Application Support/Ripcord/colors.json`, where the built-in and 0.1.0 kept them, are
+still there: that file is read until the first change, which writes them all to the new one, and
+is left as it is.
 
 Written in Swift, since the loupe is AppKit's: its source is in
 [`native/color-picker`](../../native/color-picker), and Ripcord fetches the executable built from

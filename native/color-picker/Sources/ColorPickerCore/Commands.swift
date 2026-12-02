@@ -111,14 +111,47 @@ public struct Answer: Encodable, Equatable, Sendable {
 public struct Commands {
   /// Where the picked colors and the last converted format are kept.
   public let folder: URL
+  /// Where they were kept before 0.1.1. A file that's there and not in `folder` yet is read
+  /// from there and never written: the first change writes it whole into `folder`.
+  public let oldFolder: URL?
 
-  public init(folder: URL) { self.folder = folder }
+  public init(folder: URL, oldFolder: URL? = nil) {
+    self.folder = folder
+    self.oldFolder = oldFolder
+  }
+
+  /// As Ripcord runs it: the folder `RIPCORD_DATA` names (Ripcord 0.9.0), or the one that names
+  /// when an older Ripcord sets none, with the built-in Color Picker's folder as the old one, so
+  /// its colors carry over. `COLOR_PICKER_FOLDER` is for trying it out: that folder and no other.
+  public init(environment: [String: String], home: URL) {
+    if let folder = environment["COLOR_PICKER_FOLDER"] {
+      self.init(folder: URL(fileURLWithPath: folder))
+      return
+    }
+    let data = environment["RIPCORD_DATA"].flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
+    self.init(
+      folder: data ?? home.appending(path: ".config/ripcord/data/color-picker"),
+      oldFolder: home.appending(path: "Library/Application Support/Ripcord"))
+  }
 
   var historyFile: URL { folder.appending(path: "colors.json") }
   var lastFormatFile: URL { folder.appending(path: "color-picker-format") }
 
+  /// Where to read `file` from: the old folder's, while only that one is there.
+  func source(of file: URL) -> URL {
+    guard let old = oldFolder?.appending(path: file.lastPathComponent),
+      !FileManager.default.fileExists(atPath: file.path),
+      FileManager.default.fileExists(atPath: old.path)
+    else { return file }
+    return old
+  }
+
+  var history: ColorHistory {
+    ColorHistory(fileURL: historyFile, readingFrom: source(of: historyFile))
+  }
+
   var lastFormat: ColorFormat? {
-    (try? String(contentsOf: lastFormatFile, encoding: .utf8)).flatMap {
+    (try? String(contentsOf: source(of: lastFormatFile), encoding: .utf8)).flatMap {
       ColorFormat(rawValue: $0.trimmingCharacters(in: .whitespacesAndNewlines))
     }
   }
@@ -141,13 +174,13 @@ public struct Commands {
       return Answer(copy: text)
     case (_, "favorite"?):
       guard let hex = request.data?["hex"] else { return Answer() }
-      var history = ColorHistory(fileURL: historyFile)
+      var history = history
       let wasFavorite = history.colors.first { $0.hex == hex }?.isFavorite == true
       try history.toggleFavorite(hex: hex)
       return Answer(hud: wasFavorite ? "Removed from favorites" : "Added to favorites")
     case (_, "delete"?):
       guard let hex = request.data?["hex"] else { return Answer() }
-      var history = ColorHistory(fileURL: historyFile)
+      var history = history
       try history.delete(hex: hex)
       return Answer()
     case (_, "delete-all"?):
@@ -158,7 +191,7 @@ public struct Commands {
           action: Answer.Action("Delete All", "run", style: "destructive", action: "delete-all-yes")
         ))
     case (_, "delete-all-yes"?):
-      var history = ColorHistory(fileURL: historyFile)
+      var history = history
       try history.deleteAll()
       return Answer()
     default: return nil
@@ -167,7 +200,7 @@ public struct Commands {
 
   /// Keeps a picked color and answers what Pick Color copies and says.
   public func picked(_ color: PickedColor, _ request: Request) throws -> Answer {
-    var history = ColorHistory(fileURL: historyFile)
+    var history = history
     try history.add(color)
     let text = request.format.string(for: color)
     // As Raycast's says it, the nearest named color after it when asked.
@@ -179,7 +212,7 @@ public struct Commands {
 
   /// Picked colors, newest first: a query matches any of their formats.
   func colors(_ request: Request, favoritesOnly: Bool) -> Answer {
-    let history = ColorHistory(fileURL: historyFile)
+    let history = history
     let format = request.format
     let trimmed = request.query.trimmingCharacters(in: .whitespaces)
     // Six-digit hex (#FFFFFF, though HEX writes #FFF), RGB and HSL only: the code formats'

@@ -1,0 +1,34 @@
+== only the old file: it's the one listed and added to, and none is made at the new place
+"id":"2","title":"o"
+"type":"reveal","target":"ROOT/home/.config/ripcord/bookmarks.md"
+{"hud":"Bookmark saved"}
+-- ./.config/ripcord/bookmarks.md
+- [b](https://b.example)
+# Old
+- [o](https://o.example)
+== neither: the first bookmark makes the new file, and its folder
+{"hud":"Bookmark saved"}
+-- ./.config/ripcord/data/bookmarks/bookmarks.md
+- [b](https://b.example)
+== both: the new file, the old one left as it is
+{"hud":"Bookmark saved"}
+-- ./.config/ripcord/bookmarks.md
+# Old
+- [o](https://o.example)
+-- ./.config/ripcord/data/bookmarks/bookmarks.md
+- [b](https://b.example)
+# New
+- [n](https://n.example)
+== no file in the request: the same default, and the same way back
+{"hud":"Bookmark saved"}
+-- ./.config/ripcord/bookmarks.md
+- [b](https://b.example)
+# Old
+- [o](https://o.example)
+== a file that's set is used as it's set, whatever is at the old place
+{"hud":"Bookmark saved"}
+-- ./.config/ripcord/bookmarks.md
+# Old
+- [o](https://o.example)
+-- ./mine.md
+- [b](https://b.example)

@@ -59,11 +59,11 @@ A `list` command with an option:
   "version": "0.1.0",
   "author": "meltin",
   "icon": "icon.png",
-  "permissions": ["files:~/.config/ripcord/bookmarks.md"],
+  "permissions": ["files:~/.config/ripcord/data/bookmarks/bookmarks.md"],
   "preferences": [
     { "name": "file", "type": "file", "title": "Bookmarks File",
       "description": "One “- [Title](URL)” per line under “# Group” headings.",
-      "default": "~/.config/ripcord/bookmarks.md" }
+      "default": "~/.config/ripcord/data/bookmarks/bookmarks.md" }
   ],
   "commands": [
     { "name": "search", "title": "Search Bookmarks", "keyword": "book",
@@ -121,6 +121,7 @@ line of JSON, its keys sorted, to its stdin:
 
 - A command that needs nothing from the request may leave stdin unread.
 - PATH is the user's login shell's. `RIPCORD_EXTENSION` holds the extension's name.
+  `RIPCORD_DATA` (Ripcord 0.9.0) holds the folder for what it keeps (see Where data goes).
 - It has **2 seconds** to answer on stdout, or the command's `timeout`. Later, Ripcord stops it
   and shows "It didn't answer in time".
 - Exit with a non-zero status to fail. Ripcord shows the last line written to stderr.
@@ -304,6 +305,15 @@ closed.
 - Don't rely on the working folder in a way the tests can't see: `tests/run.sh` runs from the
   repository's root.
 - Make the executable executable: `chmod 755 bin/<name>`.
+
+### Where data goes
+
+What an extension keeps (a history, a file the user edits) goes in
+`~/.config/ripcord/data/<name>/`, never in the extension's own folder, which is replaced on every
+update. Ripcord 0.9.0 makes that folder before each run and names it in `RIPCORD_DATA`; an older
+Ripcord sets nothing, so fall back to the path and make the folder yourself. A file the user may
+point elsewhere is a `file` option whose default is in that folder, as `extensions/bookmarks` has
+it; declare it under `files:`.
 
 ## Permissions
 
