@@ -22,7 +22,11 @@
           "description": "Save a link to the file, starting from the tab of the browser in front."
         }
       ],
-      "icon": "extensions/bookmarks/icon.png"
+      "icon": "extensions/bookmarks/icon.png",
+      "categories": [
+        "Productivity",
+        "Web"
+      ]
     },
     {
       "name": "chrome",
@@ -50,7 +54,11 @@
         }
       ],
       "app": "com.google.Chrome",
-      "icon": "extensions/chrome/icon.png"
+      "icon": "extensions/chrome/icon.png",
+      "categories": [
+        "Applications",
+        "Web"
+      ]
     },
     {
       "name": "cleanshot",
@@ -137,7 +145,11 @@
         }
       ],
       "app": "pl.maketheweb.cleanshotx",
-      "icon": "extensions/cleanshot/icon.png"
+      "icon": "extensions/cleanshot/icon.png",
+      "categories": [
+        "Applications",
+        "Media"
+      ]
     },
     {
       "name": "cra",
@@ -169,7 +181,11 @@
         }
       ],
       "app": "dk.kildahl.cra",
-      "icon": "extensions/cra/icon.png"
+      "icon": "extensions/cra/icon.png",
+      "categories": [
+        "Applications",
+        "Web"
+      ]
     },
     {
       "name": "dummy-text",
@@ -185,7 +201,11 @@
           "description": "As many characters as the field says (1 when it's empty, up to 10,000), in the language chosen."
         }
       ],
-      "icon": "extensions/dummy-text/icon.png"
+      "icon": "extensions/dummy-text/icon.png",
+      "categories": [
+        "Developer Tools",
+        "Productivity"
+      ]
     },
     {
       "name": "http-status-codes",
@@ -201,7 +221,11 @@
           "description": "Every status code under its class, with what it means."
         }
       ],
-      "icon": "extensions/http-status-codes/icon.png"
+      "icon": "extensions/http-status-codes/icon.png",
+      "categories": [
+        "Developer Tools",
+        "Documentation"
+      ]
     },
     {
       "name": "search-repositories",
@@ -222,7 +246,10 @@
           "description": "The repositories under the folders set, by name or path."
         }
       ],
-      "icon": "extensions/search-repositories/icon.png"
+      "icon": "extensions/search-repositories/icon.png",
+      "categories": [
+        "Developer Tools"
+      ]
     }
   ]
 }

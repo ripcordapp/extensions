@@ -83,6 +83,9 @@ A `list` command with an option:
 - `app` is optional, beside `icon`: the bundle identifier of the app the extension is for
   (`"app": "com.google.Chrome"` for Chrome's commands). Ripcord's onboarding offers such an
   extension only on a Mac with that app; the Store lists it for everyone.
+- `categories` is optional: the Store's filter lists the extension under each. Use Raycast's
+  names: Applications, Communication, Data, Design Tools, Developer Tools, Documentation, Finance,
+  Fun, Media, News, Productivity, Security, System, Web, Other.
 - `keyword` is optional: a short word that finds the command in the root search.
 - `timeout` is optional: seconds the command may take to answer, up to 10; 2 when left out. Ask
   for more only when it must wait on something slow, as Cra's window commands wait for Cra to start.

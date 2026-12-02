@@ -41,6 +41,8 @@ def entry(manifest_path):
         item["app"] = manifest["app"]
     if manifest.get("icon"):
         item["icon"] = f"{path}/{manifest['icon']}"
+    if manifest.get("categories"):
+        item["categories"] = manifest["categories"]
     return item
 
 

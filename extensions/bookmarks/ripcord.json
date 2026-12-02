@@ -6,6 +6,7 @@
   "version": "0.1.4",
   "author": "Ripcord",
   "icon": "icon.png",
+  "categories": ["Productivity", "Web"],
   "permissions": ["files:~/.config/ripcord/bookmarks.md", "exec"],
   "preferences": [
     { "name": "file", "type": "file", "title": "Bookmarks File",
