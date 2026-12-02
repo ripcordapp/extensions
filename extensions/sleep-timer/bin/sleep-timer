@@ -1,0 +1,43 @@
+#!/bin/sh
+# Sleep Timer as a Ripcord extension: sleeps the Mac, or only turns its display off, when the
+# time is up, as the built-in did (Sources/Ripcord/SleepTimer.swift in ripcordapp/ripcord).
+# `sleep-timer` is the background command, whose process Ripcord owns and stops; the others ask
+# Ripcord to start or stop it.
+. "$(dirname "$0")/common.sh"
+pmset=${RIPCORD_PMSET:-/usr/bin/pmset}
+sudo=${RIPCORD_SUDO:-/usr/bin/sudo}
+command=$(get command)
+
+case $command in
+  sleep-timer)
+    ends
+    [ -n "$end" ] || fail "Type a time, as 30m or 1h 30m."
+    title="Sleep Timer Is On"
+    [ "$(get arguments.action)" != display ] || title="Display Off Timer Is On"
+    printf '{"status":{"title":"%s","endsAt":"%s","icon":{"name":"moon"}}}\n' "$title" "$(iso "$end")"
+
+    while before=$(date +%s); left=$((end - before)); [ "$left" -gt 0 ]; do
+      pause $((left < 5 ? left : 5))
+      # The clock ran far ahead of the wait: the Mac slept. The timer ends rather than firing
+      # the moment it wakes, as the built-in's ended when the Mac went to sleep.
+      [ $(($(date +%s) - before)) -lt 60 ] || exit 0
+    done
+
+    [ "$(get arguments.action)" != display ] || exec "$pmset" displaysleepnow
+    # Lid Awake would keep the Mac awake through the sleep asked for. Its own rule allows
+    # this line; without it sleep isn't disabled, and this fails and is left at that.
+    "$sudo" -n "$pmset" -a disablesleep 0 > /dev/null 2>&1
+    exec "$pmset" sleepnow
+    ;;
+  sleep-timer-[0-9]*)
+    # A bare number is minutes.
+    printf '{"background":{"start":"sleep-timer","arguments":{"time":"%s"}}}\n' "${command#sleep-timer-}"
+    ;;
+  stop-sleep-timer)
+    if [ -n "$(get running.sleep-timer)" ]; then
+      echo '{"background":{"stop":"sleep-timer"},"hud":"Sleep Timer is off"}'
+    else
+      echo '{"hud":"No sleep timer is set"}'
+    fi
+    ;;
+esac

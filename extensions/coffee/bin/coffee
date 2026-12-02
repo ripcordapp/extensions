@@ -1,0 +1,157 @@
+#!/bin/sh
+# Coffee as a Ripcord extension: keeps the Mac awake with macOS's caffeinate, as the built-in did
+# with power assertions (Sources/Ripcord/Caffeinator.swift in ripcordapp/ripcord), after Raycast's
+# Coffee. `caffeinate` is the background command, whose process Ripcord owns and stops; the
+# others answer from what the request says is running, or ask Ripcord to start or stop it.
+. "$(dirname "$0")/common.sh"
+caffeinate=${RIPCORD_CAFFEINATE:-/usr/bin/caffeinate}
+on=$(get running.caffeinate)
+
+start() { printf '{"background":{"start":"caffeinate","arguments":{%s}}}\n' "$1"; }
+stop() { echo '{"background":{"stop":"caffeinate"},"hud":"Caffeinate is off"}'; }
+
+# Seconds from now to a time of day typed as 5pm, 5:30 pm, 17:30 or 5, read as the built-in read
+# it, after Raycast: with am or pm, past 12 or with a leading 0 it's that time today or
+# tomorrow; a bare 5 is whichever of 5:00 and 17:00 comes next. Nothing for anything else.
+# shortcut: a day is taken as 24 hours, so it's an hour off across a clock change; ask `date`
+# for the day's times if that matters.
+timeofday() {
+  printf '%s %s\n' "$(date -r "$now" '+%H %M %S')" "$1" | awk '{
+    sofar = $1 * 3600 + $2 * 60 + $3
+    text = tolower($0)
+    sub(/^[0-9]+ [0-9]+ [0-9]+ +/, "", text)
+    sub(/ +$/, "", text)
+    if (text !~ /^[0-9][0-9]?(:[0-9][0-9])? *(am|pm)?$/) exit
+    hour = text + 0
+    colon = index(text, ":")
+    minute = colon ? substr(text, colon + 1, 2) + 0 : 0
+    if (text ~ /pm$/ && hour < 12) hour += 12
+    if (text ~ /am$/ && hour == 12) hour = 0
+    if (hour > 24 || minute > 59) exit
+    step = (text ~ /m$/ || hour > 12 || text ~ /^0/) ? 24 : 12
+    for (at = hour * 3600 + minute * 60; at <= sofar; at += step * 3600);
+    print at - sofar
+  }'
+}
+
+# 1h 30m or 45s, as the built-in said the time left: seconds only under a minute.
+format() {
+  awk -v s="$1" 'BEGIN {
+    h = int(s / 3600); m = int(s % 3600 / 60); r = s % 60
+    text = (h ? h "h " : "") (m ? m "m " : "") (r && s < 60 ? r "s" : "")
+    sub(/ $/, "", text)
+    print (text == "" ? "0s" : text)
+  }'
+}
+
+# The status line, for Ripcord's pinned row and the menu bar; $1 is the time it ends or the
+# row's second line. "Caffeinate is on" is said when it's turned on, not when it comes back
+# after a relaunch.
+say() {
+  hud=
+  [ -n "$resume" ] || hud=',"hud":"Caffeinate is on"'
+  printf '{"status":{"title":"Coffee Is On",%s,"icon":{"name":"coffee"}}%s}\n' "$1" "$hud"
+}
+
+case $(get command) in
+  caffeinate)
+    # What it keeps awake, as the options say; with none, caffeinate holds off idle sleep.
+    flags=
+    [ "$(get preferences.prevent-display)" = false ] || flags="$flags -d"
+    [ "$(get preferences.prevent-system)" = false ] || flags="$flags -i"
+    [ "$(get preferences.prevent-disk)" = false ] || flags="$flags -m"
+    [ "$(get preferences.prevent-sleep-on-ac)" != true ] || flags="$flags -s"
+
+    # Caffeinate While: caffeinate itself waits for the app and ends with it.
+    pid=$(get arguments.pid)
+    if [ -n "$pid" ]; then
+      case $pid in *[!0-9]*) fail "Pick a running app to stay awake for." ;; esac
+      if ! ps -p "$pid" > /dev/null 2>&1; then
+        # Quit while Ripcord was away: Coffee just doesn't come back.
+        [ -z "$resume" ] || exit 0
+        fail "That app isn't running anymore."
+      fi
+      say "\"subtitle\":\"While $(get arguments.app) is running\""
+      exec "$caffeinate" $flags -w "$pid"
+    fi
+
+    ends
+    typed=$(get arguments.until)
+    if [ -z "$resume" ] && [ -n "$typed" ]; then
+      left=$(timeofday "$typed")
+      [ -n "$left" ] || fail "Type a time, as 5pm or 17:30."
+      end=$((now + left))
+    fi
+    if [ -z "$end" ]; then
+      say '"subtitle":"Until turned off"'
+      exec "$caffeinate" $flags
+    fi
+
+    say "\"endsAt\":\"$(iso "$end")\""
+    # The time is kept here, by the clock, rather than with caffeinate's -t, so it ends at the
+    # time the row shows even after the Mac has slept meanwhile. caffeinate waits for this
+    # script instead, and ends with it however it ends.
+    "$caffeinate" $flags -w $$ > /dev/null 2>&1 &
+    while left=$((end - $(date +%s))); [ "$left" -gt 0 ]; do
+      pause $((left < 10 ? left : 10))
+    done
+    ;;
+  decaffeinate)
+    if [ -n "$on" ]; then stop; else echo '{"hud":"Not caffeinated"}'; fi
+    ;;
+  toggle-caffeinate)
+    if [ -n "$on" ]; then stop; else start ""; fi
+    ;;
+  caffeinate-for)
+    # Whole hours, minutes and seconds, an empty field counting as none.
+    time=
+    for unit in hours minutes seconds; do
+      value=$(get arguments.$unit | tr -d ' ')
+      case $value in
+        "") ;;
+        *[!0-9]*) time=no; break ;;
+        *) time="$time$value$(printf %.1s $unit)" ;;
+      esac
+    done
+    # Checked before asking, as starting takes the place of a Coffee that's on.
+    [ -n "$(duration "$time")" ] || fail "Type whole hours, minutes or seconds."
+    start "\"time\":\"$time\""
+    ;;
+  caffeinate-until)
+    typed=$(get arguments.time)
+    [ -n "$(timeofday "$typed")" ] || fail "Type a time, as 5pm or 17:30."
+    start "\"until\":\"$typed\""
+    ;;
+  caffeinate-while)
+    # The apps running now that have a Dock icon, the one you were in first; Return keeps the
+    # Mac awake while that one runs.
+    lsappinfo list 2> /dev/null | awk -v front="$(lsappinfo front 2> /dev/null)" '
+      function json(s) { gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); return s }
+      /^ *[0-9]+\) "/ {
+        name = asn = $0
+        sub(/^ *[0-9]+\) "/, "", name); sub(/" ASN:.*/, "", name)
+        sub(/.*" ASN:/, "ASN:", asn); sub(/ .*/, "", asn)
+      }
+      / pid = [0-9]+ .*type="Foreground"/ {
+        pid = $0; sub(/.* pid = /, "", pid); sub(/ .*/, "", pid)
+        row = "{\"id\":\"" pid "\",\"title\":\"" json(name) "\",\"actions\":[{\"type\":\"background\"," \
+          "\"title\":\"Caffeinate While Running\",\"command\":\"caffeinate\"," \
+          "\"arguments\":{\"pid\":\"" pid "\",\"app\":\"" json(name) "\"}}]}"
+        if (asn == front) rows = row (rows == "" ? "" : ",") rows
+        else rows = rows (rows == "" ? "" : ",") row
+      }
+      END { print "{\"placeholder\":\"Select App\",\"sections\":[{\"title\":\"\",\"items\":[" rows "]}]}" }'
+    ;;
+  caffeinate-status)
+    app=$(get running.caffeinate.arguments.app)
+    end=$(get running.caffeinate.endsAt)
+    if [ -z "$on" ]; then line="Not caffeinated"
+    elif [ -n "$app" ]; then line="Caffeinated while $app is running"
+    elif [ -n "$end" ]; then
+      left=$(($(epoch "$end") - now))
+      line="Caffeinated for $(format $((left > 0 ? left : 0))) more"
+    else line="Caffeinated until Decaffeinate"
+    fi
+    printf '{"hud":"%s"}\n' "$line"
+    ;;
+esac

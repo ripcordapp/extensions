@@ -1,0 +1,39 @@
+{
+  "apiVersion": 1,
+  "name": "lid-awake",
+  "title": "Lid Awake",
+  "description": "Keep the Mac awake with the lid closed, on battery too.",
+  "version": "0.1.0",
+  "author": "Ripcord",
+  "icon": "icon.png",
+  "categories": ["System"],
+  "permissions": [
+    "background",
+    "exec",
+    "privileged:/usr/bin/pmset -a disablesleep 0",
+    "privileged:/usr/bin/pmset -a disablesleep 1"
+  ],
+  "preferences": [
+    { "name": "low-battery", "type": "dropdown", "title": "Turn Off at Low Battery",
+      "description": "On battery, Lid Awake turns itself off at this charge, so a closed Mac doesn't run flat.",
+      "default": "10",
+      "data": [
+        { "title": "Never", "value": "0" },
+        { "title": "5%", "value": "5" },
+        { "title": "10%", "value": "10" },
+        { "title": "20%", "value": "20" },
+        { "title": "30%", "value": "30" }
+      ] }
+  ],
+  "commands": [
+    { "name": "lid-awake", "title": "Lid Awake",
+      "description": "Keep the Mac awake with the lid closed, until turned off or for the time in its field, as 2h.",
+      "mode": "background", "run": "bin/lid-awake", "cleanup": "bin/lid-awake cleanup",
+      "arguments": [
+        { "name": "time", "type": "text", "placeholder": "Time (e.g. 2h)", "optional": true }
+      ] },
+    { "name": "turn-off-lid-awake", "title": "Turn Off Lid Awake",
+      "description": "Let the Mac sleep again.",
+      "mode": "run", "run": "bin/lid-awake" }
+  ]
+}

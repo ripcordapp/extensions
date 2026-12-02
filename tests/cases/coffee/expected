@@ -1,0 +1,247 @@
+-- until stopped, with the options as they come
+{"status":{"title":"Coffee Is On","subtitle":"Until turned off","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+caffeinate -d -i -m
+
+-- started at launch, with no arguments
+{"status":{"title":"Coffee Is On","subtitle":"Until turned off","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+caffeinate -d -i -m
+
+-- every option off
+{"status":{"title":"Coffee Is On","subtitle":"Until turned off","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+caffeinate
+
+-- the display left to sleep, awake on AC
+{"status":{"title":"Coffee Is On","subtitle":"Until turned off","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+caffeinate -i -m -s
+
+-- for 25 seconds, to the end
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-03T10:00:25Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+clock +25
+caffeinate -d -i -m -w ITSELF
+
+-- for 1h 30m, stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-03T11:30:00Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- for 90m, stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-03T11:30:00Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- for 1H30M, stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-03T11:30:00Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- for 1.5h, stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-03T11:30:00Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- for 45, stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-03T10:45:00Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- for .5, stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-03T10:00:30Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- for 168h, stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-10T10:00:00Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- for 1h 30
+Type a time, as 1h 30m, 90m or 45s.
+exit 1
+
+-- for 0
+Type a time, as 1h 30m, 90m or 45s.
+exit 1
+
+-- for abc
+Type a time, as 1h 30m, 90m or 45s.
+exit 1
+
+-- for 1e3
+Type a time, as 1h 30m, 90m or 45s.
+exit 1
+
+-- for 1.2.3h
+Type a time, as 1h 30m, 90m or 45s.
+exit 1
+
+-- for 169h
+Type a time, as 1h 30m, 90m or 45s.
+exit 1
+
+-- until 5pm, stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-03T17:00:00Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- until 5:30 PM, stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-03T17:30:00Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- until 17:30, stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-03T17:30:00Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- until 5, stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-03T17:00:00Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- until 11, stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-03T11:00:00Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- until 09:00, stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-04T09:00:00Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- until 12am, stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-04T00:00:00Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- until 24, stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-04T00:00:00Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- until  7 , stopped
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-03T19:00:00Z","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- until 25
+Type a time, as 5pm or 17:30.
+exit 1
+
+-- until 5:7
+Type a time, as 5pm or 17:30.
+exit 1
+
+-- until 12:60
+Type a time, as 5pm or 17:30.
+exit 1
+
+-- until noon
+Type a time, as 5pm or 17:30.
+exit 1
+
+-- while an app runs
+{"status":{"title":"Coffee Is On","subtitle":"While Xcode is running","icon":{"name":"coffee"}},"hud":"Caffeinate is on"}
+caffeinate -d -i -m -w 4242
+
+-- while an app that has quit
+That app isn't running anymore.
+exit 1
+
+-- while what isn't a pid
+Pick a running app to stay awake for.
+exit 1
+
+-- back after a relaunch with 100 seconds left
+{"status":{"title":"Coffee Is On","endsAt":"2026-12-03T10:01:40Z","icon":{"name":"coffee"}}}
+exit 143
+clock +10
+caffeinate -d -i -m -w ITSELF
+
+-- back after a relaunch, until stopped
+{"status":{"title":"Coffee Is On","subtitle":"Until turned off","icon":{"name":"coffee"}}}
+caffeinate -d -i -m
+
+-- back after its time ran out
+
+-- back after its app quit
+
+-- decaffeinate, off
+{"hud":"Not caffeinated"}
+
+-- decaffeinate, on until stopped
+{"background":{"stop":"caffeinate"},"hud":"Caffeinate is off"}
+
+-- decaffeinate, on for 1h 30m more
+{"background":{"stop":"caffeinate"},"hud":"Caffeinate is off"}
+
+-- decaffeinate, on while Xcode runs
+{"background":{"stop":"caffeinate"},"hud":"Caffeinate is off"}
+
+-- toggle-caffeinate, off
+{"background":{"start":"caffeinate","arguments":{}}}
+
+-- toggle-caffeinate, on until stopped
+{"background":{"stop":"caffeinate"},"hud":"Caffeinate is off"}
+
+-- toggle-caffeinate, on for 1h 30m more
+{"background":{"stop":"caffeinate"},"hud":"Caffeinate is off"}
+
+-- toggle-caffeinate, on while Xcode runs
+{"background":{"stop":"caffeinate"},"hud":"Caffeinate is off"}
+
+-- caffeinate-status, off
+{"hud":"Not caffeinated"}
+
+-- caffeinate-status, on until stopped
+{"hud":"Caffeinated until Decaffeinate"}
+
+-- caffeinate-status, on for 1h 30m more
+{"hud":"Caffeinated for 1h 30m more"}
+
+-- caffeinate-status, on while Xcode runs
+{"hud":"Caffeinated while Xcode is running"}
+
+-- for 1 hour 30 minutes
+{"background":{"start":"caffeinate","arguments":{"time":"1h30m"}}}
+
+-- for 90 seconds
+{"background":{"start":"caffeinate","arguments":{"time":"90s"}}}
+
+-- for nothing
+Type whole hours, minutes or seconds.
+exit 1
+
+-- for half an hour
+Type whole hours, minutes or seconds.
+exit 1
+
+-- for too long
+Type whole hours, minutes or seconds.
+exit 1
+
+-- until 5pm
+{"background":{"start":"caffeinate","arguments":{"until":"5pm"}}}
+
+-- until whenever
+Type a time, as 5pm or 17:30.
+exit 1
+
+-- the apps to stay awake for
+{"placeholder":"Select App","sections":[{"title":"","items":[{"id":"77","title":"A \"B\" \\ メモ","actions":[{"type":"background","title":"Caffeinate While Running","command":"caffeinate","arguments":{"pid":"77","app":"A \"B\" \\ メモ"}}]},{"id":"4242","title":"Xcode","actions":[{"type":"background","title":"Caffeinate While Running","command":"caffeinate","arguments":{"pid":"4242","app":"Xcode"}}]}]}]}
+

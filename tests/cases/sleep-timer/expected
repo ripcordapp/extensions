@@ -1,0 +1,68 @@
+-- sleep in a minute
+{"status":{"title":"Sleep Timer Is On","endsAt":"2026-12-03T10:01:00Z","icon":{"name":"moon"}}}
+clock +60
+sudo -n pmset -a disablesleep 0
+pmset sleepnow
+
+-- sleep in 90 seconds, as chosen
+{"status":{"title":"Sleep Timer Is On","endsAt":"2026-12-03T10:01:30Z","icon":{"name":"moon"}}}
+clock +90
+sudo -n pmset -a disablesleep 0
+pmset sleepnow
+
+-- the display off in a minute
+{"status":{"title":"Display Off Timer Is On","endsAt":"2026-12-03T10:01:00Z","icon":{"name":"moon"}}}
+clock +60
+pmset displaysleepnow
+
+-- sleep with no rule of Lid Awake's
+{"status":{"title":"Sleep Timer Is On","endsAt":"2026-12-03T10:00:07Z","icon":{"name":"moon"}}}
+clock +7
+sudo -n pmset -a disablesleep 0
+pmset sleepnow
+
+-- no time
+Type a time, as 30m or 1h 30m.
+exit 1
+
+-- no time that reads
+Type a time, as 1h 30m, 90m or 45s.
+exit 1
+
+-- stopped
+{"status":{"title":"Sleep Timer Is On","endsAt":"2026-12-03T10:30:00Z","icon":{"name":"moon"}}}
+exit 143
+clock +5
+
+-- the Mac slept meanwhile
+{"status":{"title":"Sleep Timer Is On","endsAt":"2026-12-03T10:30:00Z","icon":{"name":"moon"}}}
+clock +3600
+
+-- back after a relaunch with 12 seconds left
+{"status":{"title":"Display Off Timer Is On","endsAt":"2026-12-03T10:00:12Z","icon":{"name":"moon"}}}
+clock +12
+pmset displaysleepnow
+
+-- back after its time ran out
+
+-- start 15 minutes
+{"background":{"start":"sleep-timer","arguments":{"time":"15"}}}
+
+-- start 30 minutes
+{"background":{"start":"sleep-timer","arguments":{"time":"30"}}}
+
+-- start 45 minutes
+{"background":{"start":"sleep-timer","arguments":{"time":"45"}}}
+
+-- start 60 minutes
+{"background":{"start":"sleep-timer","arguments":{"time":"60"}}}
+
+-- start 90 minutes
+{"background":{"start":"sleep-timer","arguments":{"time":"90"}}}
+
+-- stop, with one set
+{"background":{"stop":"sleep-timer"},"hud":"Sleep Timer is off"}
+
+-- stop, with none
+{"hud":"No sleep timer is set"}
+
