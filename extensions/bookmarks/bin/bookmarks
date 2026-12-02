@@ -27,11 +27,13 @@ open=
 
 tab=
 case $request in
-  '{"action":"submit"'* | '{"action":"delete"'*)
+  '{"action":"submit"'* | '{"action":"delete"'* | '{"action":"to"'*)
     # The first bookmark makes the file, and its folder.
     mkdir -p "$(dirname "$target")" || exit 1
     ;;
   '{"action":'*) ;;
+  # A draft kept from last time comes back as the fields' values: the tab isn't asked for.
+  *'"arguments":{"'*) ;;
   *'"command":"add"'*)
     # Add Bookmark's form starts from the tab of the browser in front, of those the built-in
     # reads; with none, or when asking fails, its fields are empty.
@@ -61,7 +63,7 @@ esac
 
 # Written beside the file and moved over it, so it's never left half written.
 out=$target.$$.tmp
-REQUEST=$request TAB=$tab OPEN=$open OUT=$out FOLDER=$(dirname "$file") NAME=$(basename "$file") \
+REQUEST=$request TAB=$tab OPEN=$open OUT=$out FILE=$file NAME=$(basename "$file") \
   LC_ALL=C awk -f "$here/bookmarks.awk" < "$input"
 status=$?
 if [ $status -eq 0 ] && [ -e "$out" ]; then

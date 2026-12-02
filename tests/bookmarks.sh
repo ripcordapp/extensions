@@ -45,7 +45,12 @@ request() {
   printf '{%s"apiVersion":1,"arguments":{%s},"command":"%s",%s"preferences":{"file":"%s"},"query":""}' \
     "$1" "$2" "$3" "$4" "$file"
 }
-fields() { printf '"description":"%s","group":"%s","newGroup":"%s","title":"%s","url":"%s"' "$3" "$4" "$5" "$1" "$2"; }
+# A name for a new group chooses New Group…, as the form's dropdown does.
+fields() {
+  group=$4
+  [ -z "$5" ] || group=new
+  printf '"description":"%s","group":"%s","newGroup":"%s","title":"%s","url":"%s"' "$3" "$group" "$5" "$1" "$2"
+}
 at() { printf '"data":{"line":%s,"text":"%s"},' "$1" "$2"; }
 # add TITLE URL DESCRIPTION GROUP NEW-GROUP; edit and move take the bookmark's LINE and TEXT first.
 add() { send "$(request '"action":"submit",' "$(fields "$@")" add '')"; }
@@ -54,7 +59,8 @@ edit() {
   shift 2
   send "$(request '"action":"submit",' "$(fields "$@")" search "$where")"
 }
-move() { send "$(request '"action":"submit",' "\"group\":\"$3\"" search "$(at "$1" "$2")")"; }
+to() { printf '"data":{"group":"%s","line":%s,"text":"%s"},' "$3" "$1" "$2"; }
+move() { send "$(request '"action":"to",' '' search "$(to "$1" "$2" "$3")")"; }
 delete() { send "$(request '"action":"delete",' '' search "$(at "$1" "$2")")"; }
 form() { ask "$(request "\"action\":\"$1\"," '' search "$(at "$2" "$3")")"; }
 
@@ -189,6 +195,21 @@ case $1 in
     edit 4 "$swift" ' ' https://swift.org '' 3:Docs ''
     given "a new group's name that isn't one heading" "$sample"
     add x https://a.example '' 0 'New #'
+    given "New Group… chosen with no name" "$sample"
+    send "$(request '"action":"submit",' '"description":"","group":"new","newGroup":" ","title":"x","url":"https://x.example"' add '')"
+    given "edit: the bookmark moved down a line, and is found again" "Top\\n$sample"
+    edit 4 "$swift" Swift2 https://swift.org '' 3:Docs ''
+    given "edit: two lines hold its text, so it isn't found" "$sample$swift\\n"
+    edit 5 "$swift" Swift2 https://swift.org '' 3:Docs ''
+    given "a draft handed back: its group found again by name, the tab not asked for" "$sample"
+    ask "$(request '' "$(fields T https://t.example d 7:Tools '')" add '')"
+    given "a draft handed back: a new group's name stays, and No group" "$sample"
+    ask "$(request '' "$(fields T https://t.example d 0 Fresh)" add '')"
+    ask "$(request '' "$(fields T https://t.example d 0 '')" add '')"
+    given "edit: re-formed with a new group chosen" "Top\\n$sample"
+    edit 4 "$swift" Swift2 https://swift.org '' 3:Docs Fresh
+    given "a draft handed back: its group gone becomes a new one" "$sample"
+    ask "$(request '' "$(fields T https://t.example d 7:Gone '')" add '')"
     given "a new group in a file that ends in an open code block" '# A\n```\ncode\n'
     add x https://x.example '' 0 New
     given "edit: a line with a link title isn't opened" "$tip"
