@@ -152,6 +152,49 @@
       ]
     },
     {
+      "name": "color-picker",
+      "title": "Color Picker",
+      "description": "Pick a color from anywhere on screen, keep the ones picked, and convert or name a color.",
+      "version": "0.1.0",
+      "author": "Ripcord",
+      "path": "extensions/color-picker",
+      "permissions": [
+        "native",
+        "files:~/Library/Application Support/Ripcord/colors.json"
+      ],
+      "commands": [
+        {
+          "title": "Pick Color",
+          "description": "Pick a color from the screen with the loupe and copy it."
+        },
+        {
+          "title": "Color History",
+          "description": "The colors picked, newest first, to copy in any format."
+        },
+        {
+          "title": "Color Names",
+          "description": "CSS's color names, or those nearest a hex typed."
+        },
+        {
+          "title": "Convert Color",
+          "description": "A CSS color typed or pasted, in every format."
+        },
+        {
+          "title": "Favorite Colors",
+          "description": "The picked colors added to the favorites."
+        },
+        {
+          "title": "Color Wheel",
+          "description": "Every hue in the panel, to pick one from with the loupe."
+        }
+      ],
+      "icon": "extensions/color-picker/icon.png",
+      "categories": [
+        "Design Tools",
+        "Developer Tools"
+      ]
+    },
+    {
       "name": "cra",
       "title": "Cra",
       "description": "Open new windows in Cra, the Arc-like browser, and search Cra's history.",
