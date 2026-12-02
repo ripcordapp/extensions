@@ -230,20 +230,30 @@
     {
       "name": "search-repositories",
       "title": "Git Repos",
-      "description": "Find the Git repositories on this Mac and open one in Finder, your editor or its remote.",
-      "version": "0.1.3",
+      "description": "Find the Git repositories on this Mac and open one in Finder, your editor or its remote; clone one, or move one to the Trash.",
+      "version": "0.2.0",
       "author": "Ripcord",
       "path": "extensions/search-repositories",
       "permissions": [
         "files:~/dev",
         "files:~/Developer",
         "files:~/src",
-        "files:~/Projects"
+        "files:~/Projects",
+        "exec",
+        "network"
       ],
       "commands": [
         {
           "title": "Search Repositories",
           "description": "The repositories under the folders set, by name or path."
+        },
+        {
+          "title": "Clone Repo",
+          "description": "Clone a repository into one of the folders set."
+        },
+        {
+          "title": "Remove Repo",
+          "description": "Move a repository to the Trash, once nothing in it is unsaved."
         }
       ],
       "icon": "extensions/search-repositories/icon.png",

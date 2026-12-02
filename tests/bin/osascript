@@ -2,6 +2,13 @@
 # Stands in for osascript: JavaScript for Automation run with -l runs, as the Arc extension encodes
 # a search with it; an AppleScript read from stdin isn't run: the browser it would tell and its
 # arguments are printed and it fails, so a case sees what would have driven the browser.
+# One that would move a folder to the Trash doesn't: the folder is printed.
+case $* in *trashItemAtURL*)
+  for argument in "$@"; do :; done
+  printf 'trash: %s\n' "$argument"
+  exit 0
+  ;;
+esac
 if [ "$1" = -l ]; then exec /usr/bin/osascript "$@"; fi
 shift
 printf 'osascript: %s' "$(sed -n 's/.*tell application id "\([^"]*\)".*/\1/p')" >&2

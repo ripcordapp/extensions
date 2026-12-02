@@ -4,8 +4,20 @@
 # A repository is a folder holding a .git (a folder, or for a worktree or submodule a file), at
 # most Depth folders down; its own folders aren't searched further, hidden folders and
 # node_modules are skipped, and one reached from two folders is listed once. sh, find and awk,
-# which every Mac has; Ripcord filters the list as you type.
+# which every Mac has; Ripcord filters the list as you type. Clone Repo runs `git clone` into one
+# of those folders; Remove Repo lists them again, and moves one to the Trash once git says nothing
+# in it is unsaved, or whatever it holds when forced.
 request=$(cat)
+
+# A value from the request by its key path, as it is; nothing when it has none.
+value() {
+  found=$(printf '%s' "$request" | plutil -extract "$1" raw -o - - 2>/dev/null) && printf '%s' "$found"
+}
+fail() {
+  printf '%s\n' "$1" >&2
+  exit 1
+}
+json() { printf '"%s"' "$(printf '%s' "$1" | LC_ALL=C sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"; }
 
 # One option's value from the request. shortcut: a value holding " or \ isn't read, which a folder
 # list or an app's path doesn't; read real JSON if one ever needs to.
@@ -17,12 +29,96 @@ depth=$(option depth)
 case $depth in "" | *[!0-9]*) depth=3 ;; 0) depth=1 ;; esac
 open_with=$(option open-with)
 open_alternate=$(option open-with-alternate)
+open_opt=$(option open-with-opt)
+open_ctrl=$(option open-with-ctrl)
+open_shift=$(option open-with-shift)
+command=$(value command)
+action=$(value action)
 
-# Each folder named (comma-separated, ~ allowed) that exists: its repositories, as "path<TAB>config".
-printf '%s\n' "$folders" | tr ',' '\n' | while IFS= read -r root; do
-  root=$(printf '%s' "$root" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
-  case $root in "~") root=$HOME ;; "~/"*) root=$HOME/${root#"~/"} ;; esac
-  [ -n "$root" ] && [ -d "$root" ] || continue
+# Each folder named (comma-separated, ~ allowed) that exists.
+roots() {
+  printf '%s\n' "$folders" | tr ',' '\n' | while IFS= read -r root; do
+    root=$(printf '%s' "$root" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+    case $root in "~") root=$HOME ;; "~/"*) root=$HOME/${root#"~/"} ;; esac
+    [ -n "$root" ] && [ -d "$root" ] && printf '%s\n' "$root"
+  done
+}
+
+# "yes" for a path inside one of them.
+under_roots() {
+  roots | while IFS= read -r root; do
+    case $1 in "$root"/*) echo yes ;; esac
+  done
+}
+
+if [ "$command" = clone ]; then
+  url=$(value arguments.url | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+  # Nothing git would read as one of its options, or as two arguments.
+  case $url in "" | -* | *[[:space:]]*) fail "That isn't a repository URL git can clone." ;; esac
+  into=$(value arguments.into)
+  [ -n "$into" ] || into=$(roots | head -1)
+  [ -n "$into" ] || fail "Add a folder under Settings › Extensions › Git Repos first."
+  cd "$into" 2>/dev/null || fail "$into isn't a folder."
+  errors=$(mktemp) || exit 1
+  git clone -- "$url" < /dev/null > /dev/null 2> "$errors" &
+  cloning=$!
+  # Stopped by Ripcord at its time limit: git goes too, and clears what it had fetched.
+  trap 'kill "$cloning" 2>/dev/null; rm -f "$errors"; exit 1' TERM INT
+  if wait "$cloning"; then
+    rm -f "$errors"
+    name=${url%/}
+    name=${name##*[/:]}
+    printf '{"hud":%s}\n' "$(json "Cloned ${name%.git}")"
+    exit 0
+  fi
+  # The line worth showing: the last fatal: one, as an SSH failure ends on "and the repository
+  # exists.", or else the last.
+  line=$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$errors" | awk 'NF { last = $0 } /^fatal:/ { fatal = $0 } END { print (fatal != "" ? fatal : last) }')
+  rm -f "$errors"
+  fail "${line:-git clone failed.}"
+fi
+
+case $action in remove | force | trash)
+  path=$(value data.path)
+  name=${path##*/}
+  # Only what the list shows: a repository of its own under a folder set.
+  listed=
+  case $path in */../* | */..) ;; *) [ -d "$path/.git" ] && listed=$(under_roots "$path") ;; esac
+  [ -n "$listed" ] || fail "That isn't a repository under the folders set."
+  question() {
+    printf '{"confirm":{"title":%s,"message":%s,"action":{"title":%s,"type":"run","action":"trash","data":{"path":%s},"style":"destructive"}}}\n' \
+      "$(json "$1")" "$(json "$2")" "$(json "$3")" "$(json "$path")"
+  }
+  case $action in
+    remove)
+      # What isn't safe elsewhere yet, as Raycast's Remove Repo checks.
+      unreadable="Cannot remove repository: git couldn't read it."
+      changes=$(git -C "$path" status --porcelain 2>/dev/null) || fail "$unreadable"
+      [ -z "$changes" ] || fail "Cannot remove repository: There are uncommitted changes or untracked files"
+      remotes=$(git -C "$path" remote 2>/dev/null) || fail "$unreadable"
+      if [ -n "$remotes" ]; then
+        unpushed=$(git -C "$path" log --oneline --branches --not --remotes 2>/dev/null) || fail "$unreadable"
+        [ -z "$unpushed" ] || fail "Cannot remove repository: There are local commits that haven't been pushed"
+      fi
+      question "Remove “${name}”?" "This will move the repository to the Trash." "Remove"
+      ;;
+    force)
+      question "Force remove “${name}”?" \
+        "This will move the repository to the Trash, including any uncommitted changes or unpushed commits." "Force Remove"
+      ;;
+    trash)
+      # To the Trash, never deleted: it can be put back.
+      osascript -l JavaScript -e 'function run(argv) { ObjC.import("Foundation"); if (!$.NSFileManager.defaultManager.trashItemAtURLResultingItemURLError($.NSURL.fileURLWithPath(argv[0]), null, null)) throw new Error("not moved") }' "$path" > /dev/null 2>&1 ||
+        fail "Couldn't move $name to the Trash."
+      printf '{"hud":%s}\n' "$(json "Moved $name to the Trash")"
+      ;;
+  esac
+  exit 0
+  ;;
+esac
+
+# Each of those folders' repositories, as "path<TAB>real path<TAB>config<TAB>linked".
+roots | while IFS= read -r root; do
   # .git entries at most depth+1 down, not looking inside hidden folders or node_modules; the
   # folder named is looked in whatever its own name.
   find "$root" -maxdepth $((depth + 1)) \
@@ -33,7 +129,9 @@ printf '%s\n' "$folders" | tr ',' '\n' | while IFS= read -r root; do
 done | while IFS= read -r repository; do
   dot_git=$repository/.git
   config=$dot_git/config
+  linked=0
   if [ -f "$dot_git" ]; then
+    linked=1
     # A worktree or submodule: .git names its git folder, and a worktree's commondir the main one.
     IFS= read -r pointer < "$dot_git"
     git_dir=${pointer#gitdir: }
@@ -45,11 +143,12 @@ done | while IFS= read -r repository; do
       config=$common/config
     fi
   fi
-  printf '%s\t%s\t%s\n' "$repository" "$(cd -P "$repository" 2>/dev/null && pwd)" "$config"
+  printf '%s\t%s\t%s\t%s\n' "$repository" "$(cd -P "$repository" 2>/dev/null && pwd)" "$config" "$linked"
 done |
   # By name across the folders, as the built-in listed them.
   awk -F '\t' '{ name = $1; sub(/.*\//, "", name); print tolower(name) "\t" $0 }' |
-  LC_ALL=C sort -s -t "$(printf '\t')" -k 1,1 | cut -f 2- | awk -F '\t' -v home="$HOME" -v open_with="$open_with" -v open_alternate="$open_alternate" '
+  LC_ALL=C sort -s -t "$(printf '\t')" -k 1,1 | cut -f 2- | awk -F '\t' -v home="$HOME" -v command="$command" -v open_with="$open_with" -v open_alternate="$open_alternate" \
+  -v open_opt="$open_opt" -v open_ctrl="$open_ctrl" -v open_shift="$open_shift" '
   function json(s) {
     gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); gsub(/\t/, "\\t", s)
     return "\"" s "\""
@@ -84,26 +183,43 @@ done |
     sub(/.*@/, "", host); sub(/:[0-9]*$/, "", host)
     return "https://" host rest
   }
-  function open_action(title, target, app) {
+  function open_action(title, target, app, keys) {
     return "{\"title\":" json(title) ",\"type\":\"open\",\"target\":" json(target) \
-      (app == "" ? "" : ",\"app\":" json(app)) "}"
+      (app == "" ? "" : ",\"app\":" json(app)) (keys == "" ? "" : ",\"shortcut\":\"" keys "\"") "}"
+  }
+  function open_in(app, keys) {
+    return app == "" ? "" : "," open_action("Open in " app_name(app), path, app, keys)
+  }
+  function removal(title, action, keys) {
+    return "{\"title\":\"" title "\",\"type\":\"run\",\"action\":\"" action "\",\"data\":{\"path\":" json(path) "},\"style\":\"destructive\"" \
+      (keys == "" ? "" : ",\"shortcut\":\"" keys "\"") "}"
   }
   BEGIN {
     printf "{\"placeholder\":\"Search Repositories…\","
     printf "\"empty\":\"Repositories in the folders set under Settings › Extensions › Git Repos show up here.\","
-    printf "\"noMatch\":\"No repository matches “{query}”.\",\"match\":\"contains\","
+    printf "\"noMatch\":\"No repository matches “{query}”.\","
     printf "\"sections\":[{\"title\":\"\",\"items\":["
   }
   seen[$2]++ { next }
+  # A worktree or submodule is left out of Remove Repo: its main repository holds part of it.
+  command == "remove" && $4 == 1 { next }
   {
     path = $1; name = path; sub(/.*\//, "", name)
     shown = index(path, home "/") == 1 ? "~" substr(path, length(home) + 1) : path
-    actions = open_action(open_with == "" ? "Open in Finder" : "Open in " app_name(open_with), path, open_with)
-    if (open_alternate != "") actions = actions "," open_action("Open in " app_name(open_alternate), path, open_alternate)
-    page = origin_page($3)
-    if (page != "") actions = actions "," open_action(page ~ /^https:\/\/github\.com\// ? "Open on GitHub" : "Open Remote", page, "")
-    actions = actions ",{\"title\":\"Copy Path\",\"type\":\"copy\",\"text\":" json(path) ",\"shortcut\":\"cmd+.\"}"
-    printf "%s{\"id\":%s,\"title\":%s,\"subtitle\":%s,\"actions\":[%s]}", (count++ ? "," : ""), json(path), json(name), json(shown), actions
+    if (command == "remove") {
+      actions = removal("Remove Repository", "remove", "") "," removal("Force Remove Repository", "force", "shift+cmd+d")
+    } else {
+      # Return and its four variants each open it in the app set for them; Return alone in Finder
+      # with none.
+      actions = open_action(open_with == "" ? "Open in Finder" : "Open in " app_name(open_with), path, open_with, "") \
+        open_in(open_alternate, "") open_in(open_opt, "opt+return") open_in(open_ctrl, "ctrl+return") open_in(open_shift, "shift+return")
+      page = origin_page($3)
+      if (page != "") actions = actions "," open_action(page ~ /^https:\/\/github\.com\// ? "Open on GitHub" : "Open Remote", page, "", "shift+cmd+o")
+      actions = actions ",{\"title\":\"Show in Finder\",\"type\":\"reveal\",\"target\":" json(path) ",\"shortcut\":\"shift+cmd+f\"}"
+      actions = actions ",{\"title\":\"Copy Path\",\"type\":\"copy\",\"text\":" json(path) ",\"shortcut\":\"cmd+.\"}"
+    }
+    # The path at the right end, as Raycast lines them up; Ripcord finds a row by it too.
+    printf "%s{\"id\":%s,\"title\":%s,\"accessory\":%s,\"actions\":[%s]}", (count++ ? "," : ""), json(path), json(name), json(shown), actions
   }
   END { print "]}]}" }
 '

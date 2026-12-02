@@ -90,14 +90,21 @@ A `list` command with an option:
 - `keyword` is optional: a short word that finds the command in the root search.
 - `timeout` is optional: seconds the command may take to answer, up to 10; 2 when left out. Ask
   for more only when it must wait on something slow, as Cra's window commands wait for Cra to start.
+  A `run` command, which shows nothing that waits on it, may ask for up to 600 (Git Repos' Clone
+  Repo), and say what it's doing meanwhile with `"running": "Cloning…"`; an older Ripcord stops it
+  at 10. Ripcord stops only your executable: end what it started yourself, with a `trap`.
 - `arguments` are fields beside the search bar: `text`, `password` or `dropdown` (with `data`).
   - A field sends what it shows, so one left alone sends `""`. A dropdown left alone also sends
     `""`, so pick your default yourself.
   - A required field (`optional` left out) that's empty is asked for before the command runs.
+  - A dropdown with `"preference": "folders"` in place of `data` lists that `folders` option's
+    folders as they're set, its value a full path. An older Ripcord shows it empty, so fall back.
 - `preferences` are optional: the extension's Options in Settings › Extensions. Their `type` is
   `text` or `file`, both a text field, or `app`, a dropdown of the installed apps whose value is
   the app's path, or `dropdown`, one of its `data` (`title` and `value`, as an argument's); an
-  older Ripcord draws both as a text field. Each command gets them as set there, or at their
+  older Ripcord draws both as a text field. `folders` is a list of folders with Add Folder…, its
+  value their paths, comma-separated, and `number` a stepper from `min` to `max`; an older Ripcord
+  draws these as text fields too. Each command gets them as set there, or at their
   `default`, with `~` expanded.
 
 ## Running a command
@@ -150,6 +157,14 @@ answer them all and ignore `query`.
   list again. `"style": "destructive"` draws it red; `"confirm": "Delete “X”?"` asks first.
   Identify a row by something you can check again (`extensions/bookmarks` hands back the line's
   number and text, and refuses when the file no longer matches), since the list may be old.
+- A `run` action can also answer `{"confirm": {"title": "Remove “x”?", "message": "…", "action":
+  {…}}}`: a question asked once you've looked, whose yes runs that `run` action, its title the
+  button's (see Git Repos' Remove Repo, which checks for unsaved work first). An older Ripcord
+  asks nothing and runs nothing. Check again in the action it runs: its `data` came back from
+  Ripcord, so `extensions/search-repositories` only trashes a repository under the folders set.
+- An item's `"accessory"` is text at the row's right end, cut at its head when long, as a
+  repository's path; a row is found by what it holds. An action's `"shortcut"` of Return takes
+  any modifier (`opt+return`). Ripcord ends every row's menu with Configure Command….
 - A `run` action can also answer `{"menu": {"title": "Move to Group", "actions": […]}}`: those
   actions take the ⌘K menu's place, as a submenu does. Read what they're made from as it's asked
   for, not into every row (see `extensions/bookmarks`' Move to Group…).
@@ -299,7 +314,10 @@ to hold:
 
 - random output: `tests/dummy-text-lengths.sh` prints lengths;
 - a folder tree, which git can't keep (git won't keep a `.git` folder):
-  `tests/search-repositories.sh` builds one in a temporary folder.
+  `tests/search-repositories.sh` builds one in a temporary folder, and
+  `tests/search-repositories-actions.sh` real repositories with git, with no network;
+- something that mustn't happen in a test: `tests/bin/osascript` prints the folder a script would
+  move to the Trash.
 
 ## Before opening a pull request
 
