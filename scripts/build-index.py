@@ -23,6 +23,9 @@ def entry(manifest_path):
         sys.exit(f"{path}/ripcord.json names it {name!r}; the folder must have its name")
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name):
         sys.exit(f"{name}: a name is lowercase letters, digits and hyphens")
+    # Installed without it, a compiled extension has no executable: Ripcord fetches only what's named.
+    if ("native" in manifest.get("permissions", [])) != ("binary" in manifest):
+        sys.exit(f"{name}: `native` and `binary` go together")
     item = {
         "name": name,
         "title": manifest["title"],

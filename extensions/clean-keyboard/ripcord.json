@@ -3,10 +3,15 @@
   "name": "clean-keyboard",
   "title": "Clean Keyboard",
   "description": "Lock the keyboard for a set time to wipe it without pressing keys; ⌃U unlocks it early.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Ripcord",
   "icon": "icon.png",
   "categories": ["System"],
+  "binary": {
+    "path": "bin/clean-keyboard",
+    "url": "https://github.com/ripcordapp/extensions/releases/download/clean-keyboard-0.1.0/clean-keyboard",
+    "sha256": "4b06127ec600a6c08aceeafd7a2eb44558aaa7d62d9653b8f3f08858dd5b2bfe"
+  },
   "permissions": ["native"],
   "preferences": [
     { "name": "duration", "type": "dropdown", "title": "Default Duration",
