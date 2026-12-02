@@ -1,0 +1,53 @@
+{
+  "apiVersion": 1,
+  "name": "date-picker",
+  "title": "Date Picker",
+  "description": "Pick days on a calendar and paste them in your format: one day, several, or a range.",
+  "version": "0.1.0",
+  "author": "Ripcord",
+  "icon": "icon.png",
+  "categories": ["Productivity"],
+  "binary": {
+    "path": "bin/date-picker",
+    "url": "https://github.com/ripcordapp/extensions/releases/download/date-picker-0.1.0/date-picker",
+    "sha256": "4193abaa5d481159eb4952f591650e7652865c70f609b07901ea0b95eb49aed3"
+  },
+  "permissions": ["native"],
+  "preferences": [
+    { "name": "format", "type": "dropdown", "title": "Format",
+      "description": "How a day is written. Custom uses the pattern below.",
+      "default": "yyyy/MM/dd(E)",
+      "data": [
+        { "title": "2026/01/31(Sat)", "value": "yyyy/MM/dd(E)" },
+        { "title": "2026/01/31", "value": "yyyy/MM/dd" },
+        { "title": "2026-01-31", "value": "yyyy-MM-dd" },
+        { "title": "1月31日(土)", "value": "M月d日(E)" },
+        { "title": "2026年1月31日", "value": "yyyy年M月d日" },
+        { "title": "Custom", "value": "custom" }
+      ] },
+    { "name": "custom-format", "type": "text", "title": "Custom Format",
+      "description": "A date pattern, as yyyy/MM/dd(E): y year, M month, d day, E weekday. Used when Format is Custom.",
+      "default": "" },
+    { "name": "primary-action", "type": "dropdown", "title": "Primary Action",
+      "description": "What Return does; ⌘Return does the other.",
+      "default": "paste",
+      "data": [
+        { "title": "Paste to App", "value": "paste" },
+        { "title": "Copy to Clipboard", "value": "copy" }
+      ] },
+    { "name": "separator", "type": "text", "title": "Separator",
+      "description": "Between days picked one by one.",
+      "default": ", " },
+    { "name": "range-separator", "type": "text", "title": "Range Separator",
+      "description": "Between a range's first and last day.",
+      "default": "〜" },
+    { "name": "spaces-around-range", "type": "checkbox", "title": "Spaces Around Range Separator",
+      "description": "Write a space on each side of the range separator.",
+      "default": "false" }
+  ],
+  "commands": [
+    { "name": "pick", "title": "Pick Date",
+      "description": "Pick days on a calendar and paste them",
+      "mode": "calendar", "run": "bin/run" }
+  ]
+}

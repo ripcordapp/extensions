@@ -78,7 +78,8 @@ A `list` command with an option:
 - `version` starts at `0.1.0`. Raise it with each change, so the Store offers it as an update.
 - `author` is the GitHub username of whoever wrote it. `Ripcord` is kept for the extensions
   Ripcord's own maintainers keep: the Store shows those as "Official".
-- `mode` is `list`, `run` or `form`. A command of another mode is left out.
+- `mode` is `list`, `run`, `form` or `calendar` (Ripcord 0.8.0). A command of another mode is
+  left out, as a `calendar` one is by an older Ripcord.
 - `run` is the executable, relative to the folder, and its arguments, split at spaces.
 - `app` is optional, beside `icon`: the bundle identifier of the app the extension is for
   (`"app": "com.google.Chrome"` for Chrome's commands). Ripcord's onboarding offers such an
@@ -207,6 +208,14 @@ answer them all and ignore `query`.
   waits for the exit and reads one answer, so answer once without it. A command that fails
   after it showed answers has its list left.
 - No other action type runs yet. A row whose actions all have other types is left out.
+- A **calendar** command opens Ripcord's own month, where days are picked one by one or as a
+  range; it has no query. It's asked as the calendar opens and each time the days picked change,
+  with `"dates"`: `{"days": ["2026-01-29", "2026-01-31"]}`, earliest first, or
+  `{"from": "2026-01-29", "to": "2026-01-31"}` for a range, each day `yyyy-MM-dd` as the user's
+  calendar has it. Answer a list: its first item's `title` shows in the bar at the bottom, and its
+  actions are Return's, ⌘↵'s and ⌘K's (`paste`, `copy`, `open`, `reveal`; not `run`). Return waits
+  for the answer to the days as picked, so be quick: you're asked on every change.
+  `extensions/date-picker` is one.
 - A **form** is what a `form` command answers, or a `run` action:
   `{"form": {"submit": "Save", "data": {…}, "fields": [{"name": "title", "type": "text", "title":
   "Title", "placeholder": "…", "value": "…"}, {"type": "separator"}, …]}}`. Field types are
