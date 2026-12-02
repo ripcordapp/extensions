@@ -14,7 +14,7 @@ option() {
 }
 folders=$(option folders)
 depth=$(option depth)
-case $depth in "" | *[!0-9]*) depth=3 ;; esac
+case $depth in "" | *[!0-9]*) depth=3 ;; 0) depth=1 ;; esac
 open_with=$(option open-with)
 open_alternate=$(option open-with-alternate)
 
@@ -23,9 +23,10 @@ printf '%s\n' "$folders" | tr ',' '\n' | while IFS= read -r root; do
   root=$(printf '%s' "$root" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
   case $root in "~") root=$HOME ;; "~/"*) root=$HOME/${root#"~/"} ;; esac
   [ -n "$root" ] && [ -d "$root" ] || continue
-  # .git entries at most depth+1 down, not looking inside hidden folders or node_modules.
+  # .git entries at most depth+1 down, not looking inside hidden folders or node_modules; the
+  # folder named is looked in whatever its own name.
   find "$root" -maxdepth $((depth + 1)) \
-    \( -name .git -print -prune \) -o \( \( -name node_modules -o -name '.?*' \) -prune \) |
+    \( -name .git -print -prune \) -o \( ! -path "$root" \( -name node_modules -o -name '.?*' \) -prune \) |
     sed 's|/\.git$||' | sort |
     # A repository inside one already found isn't searched for, as the built-in doesn't walk in.
     awk '{ for (i = 1; i <= n; i++) if (index($0, kept[i] "/") == 1) next; kept[++n] = $0; print }'
@@ -45,7 +46,10 @@ done | while IFS= read -r repository; do
     fi
   fi
   printf '%s\t%s\t%s\n' "$repository" "$(cd -P "$repository" 2>/dev/null && pwd)" "$config"
-done | awk -F '\t' -v home="$HOME" -v open_with="$open_with" -v open_alternate="$open_alternate" '
+done |
+  # By name across the folders, as the built-in listed them.
+  awk -F '\t' '{ name = $1; sub(/.*\//, "", name); print tolower(name) "\t" $0 }' |
+  LC_ALL=C sort -s -t "$(printf '\t')" -k 1,1 | cut -f 2- | awk -F '\t' -v home="$HOME" -v open_with="$open_with" -v open_alternate="$open_alternate" '
   function json(s) {
     gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); gsub(/\t/, "\\t", s)
     return "\"" s "\""
@@ -84,7 +88,12 @@ done | awk -F '\t' -v home="$HOME" -v open_with="$open_with" -v open_alternate="
     return "{\"title\":" json(title) ",\"type\":\"open\",\"target\":" json(target) \
       (app == "" ? "" : ",\"app\":" json(app)) "}"
   }
-  BEGIN { printf "{\"sections\":[{\"items\":[" }
+  BEGIN {
+    printf "{\"placeholder\":\"Search Repositories…\","
+    printf "\"empty\":\"Repositories in the folders set under Settings › Extensions › Git Repos show up here.\","
+    printf "\"noMatch\":\"No repository matches “{query}”.\",\"match\":\"contains\","
+    printf "\"sections\":[{\"title\":\"\",\"items\":["
+  }
   seen[$2]++ { next }
   {
     path = $1; name = path; sub(/.*\//, "", name)

@@ -3,7 +3,7 @@
   "name": "http-status-codes",
   "title": "HTTP Status Codes",
   "description": "Look up an HTTP status code by its number or name, and open its page on MDN.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": "Ripcord",
   "icon": "icon.png",
   "categories": ["Developer Tools", "Documentation"],
