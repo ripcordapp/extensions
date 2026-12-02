@@ -131,7 +131,8 @@ answer them all and ignore `query`.
 
 - An item needs `id` (unique in the answer; it keeps the selection) and `title`. `subtitle`,
   `keywords` and `tags` (small pills at the row's end) are optional.
-- A section's `title` is optional; without one it takes the extension's title.
+- A section's `title` is optional; without one it takes the extension's title. `"title": ""` gives it no
+  heading at all, as rows above a file's first heading have none.
 - An item's `"icon": {"dot": "blue"}` draws a filled dot in that color in place of the extension's
   icon: blue, green, yellow, orange, red, purple, pink or gray. Use it to mark a row's kind, as
   `extensions/http-status-codes` marks each code's class.

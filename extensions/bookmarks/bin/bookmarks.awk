@@ -280,7 +280,7 @@ function sections(    k, i, shown, first, subtitle, data) {
     if (subtitle == "") subtitle = BU[i]
     # By the line of the heading, so two headings of the same name stay apart.
     if (BG[i] != shown) {
-      printf "%s{\"title\":%s,\"items\":[", (shown < 0 ? "" : "]},"), json(BG[i] ? HT[BG[i]] : "Bookmarks")
+      printf "%s{\"title\":%s,\"items\":[", (shown < 0 ? "" : "]},"), json(BG[i] ? HT[BG[i]] : "")
       shown = BG[i]; first = 1
     }
     # The line and its text, checked against the file before it's changed.
