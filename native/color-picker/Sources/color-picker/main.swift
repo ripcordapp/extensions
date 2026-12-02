@@ -31,7 +31,10 @@ do {
 } catch {
   fail(error.localizedDescription)
 }
-guard request.command == "pick" else { fail("No such command: \(request.command)") }
+// Color Wheel is a pick too: Ripcord shows the wheel meanwhile.
+guard ["pick", "wheel"].contains(request.command) else {
+  fail("No such command: \(request.command)")
+}
 
 let app = NSApplication.shared
 // No Dock icon, and the app in front stays there.
