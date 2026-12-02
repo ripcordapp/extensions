@@ -2,26 +2,43 @@
   "apiVersion": 1,
   "name": "search-repositories",
   "title": "Git Repos",
-  "description": "Find the Git repositories on this Mac and open one in Finder, your editor or its remote.",
-  "version": "0.1.3",
+  "description": "Find the Git repositories on this Mac and open one in Finder, your editor or its remote; clone one, or move one to the Trash.",
+  "version": "0.2.0",
   "author": "Ripcord",
   "icon": "icon.png",
   "categories": ["Developer Tools"],
-  "permissions": ["files:~/dev", "files:~/Developer", "files:~/src", "files:~/Projects"],
+  "permissions": ["files:~/dev", "files:~/Developer", "files:~/src", "files:~/Projects", "exec", "network"],
   "preferences": [
-    { "name": "folders", "type": "text", "title": "Folders",
-      "description": "Where to look, comma-separated.",
+    { "name": "folders", "type": "folders", "title": "Folders",
+      "description": "Where to look, and where Clone Repo clones into.",
       "default": "~/dev, ~/Developer, ~/src, ~/Projects" },
-    { "name": "depth", "type": "text", "title": "Depth",
+    { "name": "depth", "type": "number", "title": "Depth", "min": 1, "max": 6,
       "description": "How many folders down a repository may sit.", "default": "3" },
     { "name": "open-with", "type": "app", "title": "Open With",
       "description": "The app Return opens a repository in; Finder when empty.", "default": "" },
     { "name": "open-with-alternate", "type": "app", "title": "Open With (⌘↵)",
-      "description": "The app ⌘Return opens a repository in.", "default": "" }
+      "description": "The app ⌘Return opens a repository in.", "default": "" },
+    { "name": "open-with-opt", "type": "app", "title": "Open With (⌥↵)",
+      "description": "The app ⌥Return opens a repository in.", "default": "" },
+    { "name": "open-with-ctrl", "type": "app", "title": "Open With (⌃↵)",
+      "description": "The app ⌃Return opens a repository in.", "default": "" },
+    { "name": "open-with-shift", "type": "app", "title": "Open With (⇧↵)",
+      "description": "The app ⇧Return opens a repository in.", "default": "" }
   ],
   "commands": [
     { "name": "search", "title": "Search Repositories",
       "description": "The repositories under the folders set, by name or path.",
-      "mode": "list", "run": "bin/search-repositories" }
+      "mode": "list", "run": "bin/search-repositories" },
+    { "name": "clone", "title": "Clone Repo",
+      "description": "Clone a repository into one of the folders set.",
+      "mode": "run", "run": "bin/search-repositories", "timeout": 600, "running": "Cloning…",
+      "arguments": [
+        { "name": "url", "type": "text", "placeholder": "Repository URL" },
+        { "name": "into", "type": "dropdown", "placeholder": "Clone Into", "optional": true,
+          "preference": "folders" }
+      ] },
+    { "name": "remove", "title": "Remove Repo",
+      "description": "Move a repository to the Trash, once nothing in it is unsaved.",
+      "mode": "list", "run": "bin/search-repositories", "timeout": 10 }
   ]
 }

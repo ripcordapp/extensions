@@ -1,0 +1,34 @@
+-- remove lists
+{"placeholder":"Search Repositories…","empty":"Repositories in the folders set under Settings › Extensions › Git Repos show up here.","noMatch":"No repository matches “{query}”.","sections":[{"title":"","items":[{"id":"ROOT/code/ahead","title":"ahead","accessory":"ROOT/code/ahead","actions":[{"title":"Remove Repository","type":"run","action":"remove","data":{"path":"ROOT/code/ahead"},"style":"destructive"},{"title":"Force Remove Repository","type":"run","action":"force","data":{"path":"ROOT/code/ahead"},"style":"destructive","shortcut":"shift+cmd+d"}]},{"id":"ROOT/code/clean","title":"clean","accessory":"ROOT/code/clean","actions":[{"title":"Remove Repository","type":"run","action":"remove","data":{"path":"ROOT/code/clean"},"style":"destructive"},{"title":"Force Remove Repository","type":"run","action":"force","data":{"path":"ROOT/code/clean"},"style":"destructive","shortcut":"shift+cmd+d"}]},{"id":"ROOT/code/dirty","title":"dirty","accessory":"ROOT/code/dirty","actions":[{"title":"Remove Repository","type":"run","action":"remove","data":{"path":"ROOT/code/dirty"},"style":"destructive"},{"title":"Force Remove Repository","type":"run","action":"force","data":{"path":"ROOT/code/dirty"},"style":"destructive","shortcut":"shift+cmd+d"}]}]}]}
+
+-- remove a clean one
+{"confirm":{"title":"Remove “clean”?","message":"This will move the repository to the Trash.","action":{"title":"Remove","type":"run","action":"trash","data":{"path":"ROOT/code/clean"},"style":"destructive"}}}
+
+-- remove one with changes
+Cannot remove repository: There are uncommitted changes or untracked files
+
+-- remove one with commits not pushed
+Cannot remove repository: There are local commits that haven't been pushed
+
+-- force
+{"confirm":{"title":"Force remove “dirty”?","message":"This will move the repository to the Trash, including any uncommitted changes or unpushed commits.","action":{"title":"Force Remove","type":"run","action":"trash","data":{"path":"ROOT/code/dirty"},"style":"destructive"}}}
+
+-- trash
+{"hud":"Moved dirty to the Trash"}
+
+-- trash outside the folders
+That isn't a repository under the folders set.
+
+-- trash by a path that climbs out
+That isn't a repository under the folders set.
+
+-- clone
+{"hud":"Cloned origin"}
+
+cloned into the first folder
+-- clone what git would read as an option
+That isn't a repository URL git can clone.
+
+-- clone what isn't there
+fatal: repository 'ROOT/none.git' does not exist
+

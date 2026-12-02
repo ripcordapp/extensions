@@ -1,12 +1,18 @@
 # Git Repos
 
-Search Repositories as a Ripcord extension: the Git repositories under the folders you set, found
-as Ripcord's built-in finds them. Return opens one in Finder or the app set for it, ⌘Return in a
-second app, and ⌘K has its remote's page (Open on GitHub) and Copy Path.
+Ripcord's Git Repositories as an extension, as the built-in had them.
 
-Its options are the folders to look in (comma-separated, `~` allowed), how deep, and the app for
-Return and for ⌘Return, by path (`/Applications/Visual Studio Code.app`). Naming an app needs a
-Ripcord whose `open` action takes `app`; an older one opens the folder in Finder.
+- **Search Repositories**: the Git repositories under the folders you set. Return opens one in
+  Finder or the app set for it, ⌘Return, ⌥Return, ⌃Return and ⇧Return each in the app set for
+  them, and ⌘K has its remote's page (Open on GitHub), Show in Finder and Copy Path.
+- **Clone Repo**: `git clone` a URL into one of those folders, the first when none is picked.
+- **Remove Repo**: move a repository to the Trash, after asking. Return refuses while it holds
+  changes not committed or commits not pushed; ⇧⌘D (Force Remove) doesn't. Worktrees and
+  submodules aren't listed. Nothing is deleted: it can be put back from the Trash.
+
+Its options are the folders to look in, how deep, and an app for each Return. It needs a Ripcord
+with those: an older one shows Search Repositories without the path at the right, and Remove Repo
+does nothing. A clone is stopped after ten minutes.
 
 Written in sh, `find` and awk, so it lists a hundred repositories in about a tenth of a second and
 needs nothing installed.
