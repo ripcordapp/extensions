@@ -6,6 +6,7 @@
   "version": "0.1.2",
   "author": "Ripcord",
   "icon": "icon.png",
+  "categories": ["Developer Tools", "Productivity"],
   "permissions": [],
   "preferences": [
     { "name": "language", "type": "text", "title": "Default Language",

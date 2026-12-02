@@ -6,6 +6,7 @@
   "version": "0.1.2",
   "author": "Ripcord",
   "icon": "icon.png",
+  "categories": ["Applications", "Media"],
   "app": "pl.maketheweb.cleanshotx",
   "permissions": [
     "exec"

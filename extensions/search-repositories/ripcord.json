@@ -6,6 +6,7 @@
   "version": "0.1.2",
   "author": "Ripcord",
   "icon": "icon.png",
+  "categories": ["Developer Tools"],
   "permissions": ["files:~/dev", "files:~/Developer", "files:~/src", "files:~/Projects"],
   "preferences": [
     { "name": "folders", "type": "text", "title": "Folders",
