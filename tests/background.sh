@@ -7,7 +7,7 @@ cat > /dev/null
 STUBS=$(mktemp -d) || exit 1
 trap 'rm -rf "$STUBS"' EXIT
 export STUBS TZ=UTC
-export RIPCORD_PMSET="$STUBS/pmset" RIPCORD_SUDO="$STUBS/sudo" RIPCORD_CAFFEINATE="$STUBS/caffeinate"
+export RIPCORD_DATA="$STUBS/data" RIPCORD_PMSET="$STUBS/pmset" RIPCORD_SUDO="$STUBS/sudo" RIPCORD_CAFFEINATE="$STUBS/caffeinate"
 PATH=$STUBS:$PATH
 
 stub() {

@@ -4,6 +4,10 @@
 
 fail() { echo "$1" >&2; exit 1; }
 
+# Ripcord before 0.9.0 lists the commands that aren't background ones, and can't start or stop
+# anything for them. It sets no RIPCORD_DATA, which tells it apart.
+[ -n "$RIPCORD_DATA" ] || { echo '{"hud":"Update Ripcord to use this command."}'; exit 0; }
+
 # The request as lines of path=value, as arguments.time=1h 30m or running.caffeinate.endsAt=…:
 # every key by its whole path, as `running` repeats `arguments` and `endsAt`. A string is kept as
 # it was sent, escapes and all, so it goes back into JSON as it is; an object is path={}.
