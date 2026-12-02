@@ -253,6 +253,27 @@
       ]
     },
     {
+      "name": "date-picker",
+      "title": "Date Picker",
+      "description": "Pick days on a calendar and paste them in your format: one day, several, or a range.",
+      "version": "0.1.0",
+      "author": "Ripcord",
+      "path": "extensions/date-picker",
+      "permissions": [
+        "native"
+      ],
+      "commands": [
+        {
+          "title": "Pick Date",
+          "description": "Pick days on a calendar and paste them"
+        }
+      ],
+      "icon": "extensions/date-picker/icon.png",
+      "categories": [
+        "Productivity"
+      ]
+    },
+    {
       "name": "dummy-text",
       "title": "Lorem Ipsum JP",
       "description": "Paste Japanese or English filler text of an exact length into the app you were in.",
