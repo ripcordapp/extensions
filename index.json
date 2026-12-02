@@ -177,11 +177,13 @@
       "name": "color-picker",
       "title": "Color Picker",
       "description": "Pick a color from anywhere on screen, keep the ones picked, and convert or name a color.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": "Ripcord",
       "path": "extensions/color-picker",
       "permissions": [
         "native",
+        "files:~/.config/ripcord/data/color-picker/colors.json",
+        "files:~/.config/ripcord/data/color-picker/color-picker-format",
         "files:~/Library/Application Support/Ripcord/colors.json",
         "files:~/Library/Application Support/Ripcord/color-picker-format"
       ],
