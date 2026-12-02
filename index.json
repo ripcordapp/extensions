@@ -64,7 +64,7 @@
       "name": "clean-keyboard",
       "title": "Clean Keyboard",
       "description": "Lock the keyboard for a set time to wipe it without pressing keys; ⌃U unlocks it early.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": "Ripcord",
       "path": "extensions/clean-keyboard",
       "permissions": [
