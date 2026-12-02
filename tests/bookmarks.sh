@@ -219,6 +219,47 @@ case $1 in
     given "move: no other group" '# A\n- [a](https://a.example)\n'
     form move 2 '- [a](https://a.example)'
     ;;
+  data)
+    # The default file, as Ripcord sends it with ~ expanded, under a home of the test's own, and
+    # the file that was the default before 0.1.5. Each case ends with every file under that home.
+    HOME=$folder
+    export HOME
+    old=$folder/.config/ripcord/bookmarks.md
+    new=$folder/.config/ripcord/data/bookmarks/bookmarks.md
+    # A case's name, then the old file and the new as printf writes them; - for none.
+    home() {
+      echo "== $1"
+      rm -rf "$folder"
+      mkdir -p "$(dirname "$new")"
+      [ "$2" = - ] || printf -- "$2" > "$old"
+      [ "$3" = - ] || printf -- "$3" > "$new"
+      file=$new
+    }
+    files() {
+      (cd "$folder" && find . -type f | sort | while read -r each; do echo "-- $each"; cat "$each"; done)
+    }
+    b=$(fields b https://b.example '' 0 '')
+    was='# Old\n- [o](https://o.example)\n'
+    now='# New\n- [n](https://n.example)\n'
+    home "only the old file: it's the one listed and added to, and none is made at the new place" "$was" -
+    ask "$(request '' '' search '')" | grep -o '"id":"[^"]*","title":"[^"]*"\|"type":"reveal","target":"[^"]*"'
+    ask "$(request '"action":"submit",' "$b" add '')"
+    files
+    home "neither: the first bookmark makes the new file, and its folder" - -
+    rmdir "$(dirname "$new")"
+    ask "$(request '"action":"submit",' "$b" add '')"
+    files
+    home "both: the new file, the old one left as it is" "$was" "$now"
+    ask "$(request '"action":"submit",' "$b" add '')"
+    files
+    home "no file in the request: the same default, and the same way back" "$was" -
+    ask "{\"action\":\"submit\",\"apiVersion\":1,\"arguments\":{$b},\"command\":\"add\",\"preferences\":{},\"query\":\"\"}"
+    files
+    home "a file that's set is used as it's set, whatever is at the old place" "$was" -
+    file=$folder/mine.md
+    ask "$(request '"action":"submit",' "$b" add '')"
+    files
+    ;;
   forms)
     given "edit: the bookmark's own, its group chosen" "$sample"
     form edit 10 "$raycast"

@@ -5,10 +5,11 @@
       "name": "bookmarks",
       "title": "Bookmarks",
       "description": "Search, add, edit, move and delete the bookmarks kept in a Markdown file, as links under # headings.",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "author": "Ripcord",
       "path": "extensions/bookmarks",
       "permissions": [
+        "files:~/.config/ripcord/data/bookmarks/bookmarks.md",
         "files:~/.config/ripcord/bookmarks.md",
         "exec"
       ],

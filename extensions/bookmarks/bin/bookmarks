@@ -7,7 +7,12 @@
 request=$(cat)
 here=$(dirname "$0")
 file=$(printf '%s' "$request" | sed -n 's/.*"file":"\([^"]*\)".*/\1/p')
-[ -n "$file" ] || file="$HOME/.config/ripcord/bookmarks.md"
+default="$HOME/.config/ripcord/data/bookmarks/bookmarks.md"
+[ -n "$file" ] || file=$default
+# The default was ~/.config/ripcord/bookmarks.md before 0.1.5: whoever keeps bookmarks there, and
+# has none at today's default, goes on reading and changing that file. It's never moved.
+old="$HOME/.config/ripcord/bookmarks.md"
+[ "$file" != "$default" ] || [ -e "$file" ] || [ -L "$file" ] || [ ! -e "$old" ] || file=$old
 
 # Through a symlink to the file it points at, as dotfiles managers link it, rather than over it.
 target=$file

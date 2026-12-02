@@ -1,8 +1,13 @@
 # Bookmarks
 
-Bookmarks as a Ripcord extension: the bookmarks in `~/.config/ripcord/bookmarks.md`, one
-`- [Title](URL) - Optional description` per line under `# Group` headings, read and changed as the
-built-in reads and changes them.
+Bookmarks as a Ripcord extension: the bookmarks in `~/.config/ripcord/data/bookmarks/bookmarks.md`,
+one `- [Title](URL) - Optional description` per line under `# Group` headings, read and changed as
+the built-in reads and changes them.
+
+The file was `~/.config/ripcord/bookmarks.md` before 0.1.5. One that's there is still the one read
+and changed, for as long as there's none at the new place; nothing is moved. To move it yourself,
+`mkdir -p ~/.config/ripcord/data/bookmarks && mv ~/.config/ripcord/bookmarks.md ~/.config/ripcord/data/bookmarks/`.
+A file set under Settings › Extensions › Bookmarks is used as it's set.
 
 - **Search Bookmarks** lists them under their headings. Return opens one in the browser; ⌘K has
   Copy URL (⌘C), Copy Title (⇧⌘C), Edit Bookmark (⌘E), Move to Group… (⌘M), Delete Bookmark (⌃X,

@@ -3,15 +3,16 @@
   "name": "bookmarks",
   "title": "Bookmarks",
   "description": "Search, add, edit, move and delete the bookmarks kept in a Markdown file, as links under # headings.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "author": "Ripcord",
   "icon": "icon.png",
   "categories": ["Productivity", "Web"],
-  "permissions": ["files:~/.config/ripcord/bookmarks.md", "exec"],
+  "permissions": ["files:~/.config/ripcord/data/bookmarks/bookmarks.md",
+    "files:~/.config/ripcord/bookmarks.md", "exec"],
   "preferences": [
     { "name": "file", "type": "file", "title": "Bookmarks File",
       "description": "One “- [Title](URL)” per line under “# Group” headings.",
-      "default": "~/.config/ripcord/bookmarks.md" }
+      "default": "~/.config/ripcord/data/bookmarks/bookmarks.md" }
   ],
   "commands": [
     { "name": "search", "title": "Search Bookmarks",
