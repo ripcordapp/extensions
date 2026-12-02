@@ -3,16 +3,18 @@
   "name": "color-picker",
   "title": "Color Picker",
   "description": "Pick a color from anywhere on screen, keep the ones picked, and convert or name a color.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Ripcord",
   "icon": "icon.png",
   "categories": ["Design Tools", "Developer Tools"],
   "binary": {
     "path": "bin/color-picker",
-    "url": "https://github.com/ripcordapp/extensions/releases/download/color-picker-0.1.0/color-picker",
-    "sha256": "995768502a7e2ee91a752bf1086b9aa203d28d92ddc1bb6cb245a30485193d2a"
+    "url": "https://github.com/ripcordapp/extensions/releases/download/color-picker-0.1.1/color-picker",
+    "sha256": "6c87c4770f03fd096ae6dff76c000449374c13a337c9719df4308062ca64af09"
   },
-  "permissions": ["native", "files:~/Library/Application Support/Ripcord/colors.json",
+  "permissions": ["native", "files:~/.config/ripcord/data/color-picker/colors.json",
+    "files:~/.config/ripcord/data/color-picker/color-picker-format",
+    "files:~/Library/Application Support/Ripcord/colors.json",
     "files:~/Library/Application Support/Ripcord/color-picker-format"],
   "preferences": [
     { "name": "format", "type": "dropdown", "title": "Format",
