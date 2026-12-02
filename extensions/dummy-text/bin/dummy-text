@@ -113,5 +113,6 @@ function run() {
   // unset or anything but "en".
   const language = fields.language || (request.preferences || {}).language || 'ja'
   const text = language === 'en' ? english(length) : japanese(length)
-  return JSON.stringify({ paste: text })
+  // ⌘Return copies it instead, as the built-in's Copy Dummy Text.
+  return JSON.stringify(request.action === 'alternate' ? { copy: text } : { paste: text })
 }
