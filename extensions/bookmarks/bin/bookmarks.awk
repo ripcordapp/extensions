@@ -270,23 +270,27 @@ function save(    i) {
   close(ENVIRON["OUT"])
 }
 
-function sections(    k, i, shown, first, subtitle, data) {
+function sections(    k, i, shown, first, site, count, data) {
   printf "\"match\":\"contains\",\"empty\":%s,\"noMatch\":%s,", json("Bookmarks you keep in " ENVIRON["NAME"] ", set under Settings › Extensions › Bookmarks, show up here, one “- [Title](URL)” per line under “# Group” headings."), json("No bookmark matches “{query}”.")
   printf "\"sections\":["
   shown = -1
+  for (k = 1; k <= nb; k++) count[BG[BL[k]]]++
   for (k = 1; k <= nb; k++) {
     i = BL[k]
-    subtitle = BD[i] != "" ? BD[i] : host(BU[i])
-    if (subtitle == "") subtitle = BU[i]
-    # By the line of the heading, so two headings of the same name stay apart.
+    # At the row's right end, as Raycast's bookmarks have it; an address without one whole.
+    site = host(BU[i])
+    if (site == "") site = BU[i]
+    # By the line of the heading, so two headings of the same name stay apart. How many it
+    # holds after its name, as Raycast's "3 bookmarks".
     if (BG[i] != shown) {
-      printf "%s{\"title\":%s,\"items\":[", (shown < 0 ? "" : "]},"), json(BG[i] ? HT[BG[i]] : "")
+      printf "%s{\"title\":%s,\"subtitle\":\"%d bookmark%s\",\"items\":[", (shown < 0 ? "" : "]},"), json(BG[i] ? HT[BG[i]] : ""), count[BG[i]], (count[BG[i]] == 1 ? "" : "s")
       shown = BG[i]; first = 1
     }
     # The line and its text, checked against the file before it's changed.
     data = sprintf("{\"line\":%d,\"text\":%s}", i, json(T[i]))
     # The URL as a keyword, so typing part of it finds the bookmark, as the built-in does.
-    printf "%s{\"id\":\"%d\",\"title\":%s,\"subtitle\":%s,\"keywords\":[%s],\"actions\":[", (first ? "" : ","), i, json(BT[i]), json(subtitle), json(BU[i])
+    # A page's row has its site's favicon, which Ripcord fetches with link previews on.
+    printf "%s{\"id\":\"%d\",\"title\":%s,%s\"accessory\":%s,%s\"keywords\":[%s],\"actions\":[", (first ? "" : ","), i, json(BT[i]), (BD[i] == "" ? "" : "\"subtitle\":" json(BD[i]) ","), json(site), (BU[i] ~ /^[Hh][Tt][Tt][Pp][Ss]?:\/\// ? "\"icon\":{\"link\":" json(BU[i]) "}," : ""), json(BU[i])
     # The built-in's menu: its titles, icons, keys and lines. Delete isn't asked first, as there.
     printf "{\"title\":\"Open in Browser\",\"type\":\"open\",\"target\":%s,\"icon\":\"safari\"},", json(BU[i])
     printf "{\"title\":\"Copy URL\",\"type\":\"copy\",\"text\":%s,\"icon\":\"link\",\"shortcut\":\"cmd+c\"},", json(BU[i])
