@@ -163,6 +163,10 @@ answer them all and ignore `query`.
   from the icons an action's `icon` takes, with `stopwatch`, `hourglass` and `infinity` besides. A
   `color` or a `dot` beside it is what's drawn, and a name Ripcord doesn't have, or a Ripcord before 0.7.0, leaves
   the extension's icon. `extensions/clean-keyboard` tells its durations' units apart with it.
+- An item's `"icon": {"link": "https://example.com/page"}` draws that page's site's favicon once
+  Ripcord has fetched it, over the rest of the icon, as `extensions/bookmarks` does. A Ripcord
+  before 0.9.3, or one with Show Visual Information for Links off, draws the rest. Only for rows
+  someone put there: a list of visited pages would have Ripcord call on every site in it.
 - `open` takes any URL with a scheme (`https:`, `mailto:`, `x-apple.systempreferences:` …) or a
   path (`/…` or `~/…`). With `app`, an app's path, it opens there.
 - `copy` copies `text`. `reveal` selects the file or folder at `target`, a path, in Finder.
@@ -185,7 +189,9 @@ answer them all and ignore `query`.
   asks nothing and runs nothing. Check again in the action it runs: its `data` came back from
   Ripcord, so `extensions/search-repositories` only trashes a repository under the folders set.
 - An item's `"accessory"` is text at the row's right end, cut at its head when long, as a
-  repository's path; a row is found by what it holds. An action's `"shortcut"` of Return takes
+  repository's path; a row is found by what it holds. From Ripcord 0.9.3 a `"subtitle"` beside
+  it stays after the title (before, it wasn't shown), and a section's `"subtitle"` is drawn
+  after its title, as `extensions/bookmarks` counts a group's bookmarks. An action's `"shortcut"` of Return takes
   any modifier (`opt+return`). Ripcord ends every row's menu with Configure Command….
 - A `run` action can also answer `{"menu": {"title": "Move to Group", "actions": […]}}`: those
   actions take the ⌘K menu's place, as a submenu does. Read what they're made from as it's asked
