@@ -33,4 +33,5 @@ cp "$(swift build -c release --package-path ../../native/color-picker --show-bin
 ln -s "$PWD" ~/.config/ripcord/extensions/color-picker
 ```
 
-Its icon was drawn for it.
+Its icon is Raycast's Color Picker extension's, by thomas; see
+[LICENSE-icon.txt](LICENSE-icon.txt).
