@@ -1,4 +1,10 @@
-# Ripcord extensions
+<div align="center">
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./assets/icon-dark.svg">
+        <img src="./assets/icon.svg" alt="Ripcord extensions logo" width="128" height="128">
+    </picture>
+    <h1>Ripcord extensions</h1>
+</div>
 
 Extensions for [Ripcord](https://github.com/ripcordapp/ripcord), the macOS launcher, one folder
 each under `extensions/`. Ripcord's Store lists them from `index.json` and installs one into
