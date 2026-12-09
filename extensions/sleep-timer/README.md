@@ -24,7 +24,8 @@ Where it differs from the built-in:
   and Sleep or Turn Off Display is chosen in its menu, where the built-in listed a row for each.
 - The built-in turned Lid Awake off before sleeping the Mac. This lets the Mac sleep again, and
   Lid Awake turns itself off when it sees that, within half a minute.
-- A timer comes back when Ripcord starts again, with the time it had left.
+- A timer comes back when Ripcord starts again, with the time it had left, unless the Mac
+  restarted meanwhile (Ripcord 0.9.9 on).
 - Where the built-in beeped, with no timer to stop, Stop Sleep Timer says so.
 
 Its commands run in the background, which needs Ripcord 0.9.0; an older Ripcord doesn't list a

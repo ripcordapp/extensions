@@ -27,7 +27,8 @@ Where it differs from the built-in:
   for the one app picked, not for every copy of it.
 - An option changed while Coffee is on is taken the next time it starts.
 - Quitting Ripcord no longer ends Coffee for good: it comes back at the next launch with the
-  time it had left, as it did only after a crash.
+  time it had left, as it did only after a crash. Not after the Mac restarts (Ripcord 0.9.9 on),
+  as Raycast's is off then.
 - Where the built-in beeped, with nothing to turn off, Decaffeinate says “Not caffeinated”.
 - A time of day is counted in days of 24 hours, so it's an hour off across a clock change.
 

@@ -30,7 +30,8 @@ Where it differs from the built-in:
 - Lid Awake run while it's on starts it again, with the time typed, where the built-in turned it
   off. Turn Off Lid Awake, or Return on its pinned row, turns it off.
 - The battery and the time are looked at every 30 seconds, not every second.
-- It comes back when Ripcord starts again, with the time it had left.
+- It comes back when Ripcord starts again, with the time it had left, unless the Mac restarted
+  meanwhile (Ripcord 0.9.9 on).
 - Turn Off Lid Awake run while it's off lets the Mac sleep again all the same, where the built-in
   beeped.
 
