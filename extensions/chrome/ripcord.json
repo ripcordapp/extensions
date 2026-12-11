@@ -3,7 +3,7 @@
   "name": "chrome",
   "title": "Google Chrome",
   "description": "Open new windows in Google Chrome, incognito too, and search Chrome's history.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "author": "Ripcord",
   "icon": "icon.png",
   "categories": ["Applications", "Web"],

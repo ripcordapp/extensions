@@ -9,7 +9,7 @@ URL to open, or text to search) and Search History, the 5,000 pages visited last
   holds it locked.
 
 Written in sh, AppleScript and `sqlite3`, so it needs nothing installed. `bin/browser` is the same
-file as in `extensions/cra`; the first word after it says which browser.
+file as in `extensions/arc` and `extensions/cra`; the first word after it says which browser.
 
 Install it from Ripcord's Store. To work on it, link this folder in instead, so Ripcord reads
 your copy as you edit it:

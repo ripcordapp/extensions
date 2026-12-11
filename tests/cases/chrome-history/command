@@ -1,1 +1,1 @@
-tests/browser-history.sh
+tests/browser-history.sh chrome
