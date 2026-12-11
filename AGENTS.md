@@ -496,4 +496,4 @@ to hold:
 | `coffee` | `exec` a program from a `background` command, start and stop it from `run` commands and a list's rows, and answer from `running` |
 | `sleep-timer` | wait by the clock in a `background` command, and go on with the time left after a relaunch |
 | `lid-awake` | put things back with a `trap` and `cleanup`, and run a `privileged:` line |
-| `cra`, `chrome` | drive an app with AppleScript and Accessibility, ask for more time, read a SQLite file with `sqlite3`'s JSON, and share one script between two extensions |
+| `arc`, `cra`, `chrome` | drive an app with AppleScript and Accessibility, ask for more time, read a SQLite file with `sqlite3`'s JSON, and share one script between three extensions |
