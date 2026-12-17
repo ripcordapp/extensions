@@ -3,11 +3,10 @@
   "name": "brightness-control",
   "title": "Brightness Control",
   "description": "Change the brightness of the display the cursor is on, with Lunar.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Ripcord",
   "icon": "icon.png",
   "categories": ["System"],
-  "app": "fyi.lunar.Lunar",
   "permissions": ["exec"],
   "preferences": [
     { "name": "step", "type": "number", "title": "Step Size", "min": 1, "max": 100,
