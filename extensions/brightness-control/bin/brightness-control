@@ -1,0 +1,85 @@
+#!/usr/bin/osascript -l JavaScript
+// Changes the brightness of the display the cursor is on, through the command line in the Lunar
+// app (lunar.fyi), as the command named in the first argument does in Raycast's Brightness
+// Control. JavaScript for Automation: every Mac has it, and it reads the JSON Lunar prints.
+ObjC.import('Foundation')
+ObjC.import('stdlib')
+
+// Not the `lunar` command, which is there only once Lunar has been asked to install it.
+const LUNAR = $.NSProcessInfo.processInfo.environment.objectForKey('RIPCORD_LUNAR').js ??
+  '/Applications/Lunar.app/Contents/MacOS/Lunar'
+
+// What `lunar displays` prints for these arguments. Its message is on stdout for a display it
+// doesn't find, and on stderr, above a usage line, for arguments it can't read.
+function lunar(...words) {
+  const task = $.NSTask.alloc.init
+  const [output, errors] = [$.NSPipe.pipe, $.NSPipe.pipe]
+  task.executableURL = $.NSURL.fileURLWithPath(LUNAR)
+  task.arguments = ['@', 'displays', ...words]
+  task.standardOutput = output
+  task.standardError = errors
+  if (!task.launchAndReturnError(null)) {
+    throw new Error("Lunar isn't in the Applications folder. Install it from lunar.fyi.")
+  }
+  const [printed, message] = [output, errors].map((pipe) => {
+    const data = pipe.fileHandleForReading.readDataToEndOfFile
+    return $.NSString.alloc.initWithDataEncoding(data, $.NSUTF8StringEncoding).js.trim()
+  })
+  task.waitUntilExit
+  if (task.terminationStatus !== 0) {
+    throw new Error((printed || message || 'Lunar failed without a message.').split('\n')[0])
+  }
+  return printed
+}
+
+// The whole number from `least` to 100 that the text holds, or undefined.
+function percent(text, least) {
+  const digits = String(text ?? '').trim()
+  const number = Number(digits)
+  return /^\d+$/.test(digits) && number >= least && number <= 100 ? number : undefined
+}
+
+function changeBrightness(command, fields, options) {
+  const step = percent(options.step, 1) ?? 10
+  const { by, level } = {
+    'up': { by: step },
+    'down': { by: -step },
+    'set-brightness': { level: percent(fields.level, 0) },
+    'max-brightness': { level: 100 },
+    'min-brightness': { level: 0 },
+  }[command]
+  if (by === undefined && level === undefined) throw new Error('Type a number from 0 to 100.')
+
+  // Changed by its id from here on, as the cursor may move to another display meanwhile.
+  const [found] = Object.entries(JSON.parse(lunar('cursor', '--json')))
+  if (!found) throw new Error('Lunar found no display under the cursor.')
+  const [id, display] = found
+
+  if (by === undefined) {
+    // Lunar's adaptive mode would move it off the level again.
+    if (display.adaptive) lunar(id, 'adaptive', 'off')
+    lunar(id, 'brightness', String(level))
+  } else {
+    // Without the --, Lunar reads -10 as an option.
+    lunar(id, 'brightness', '--', by > 0 ? `+${by}` : String(by))
+  }
+  // Worked out, not read back: what Lunar says can lag behind a display it has just written to.
+  const now = level ?? Math.min(Math.max(display.brightness + by, 0), 100)
+  return options['show-display-name'] === 'true'
+    ? `${display.name}: ${now}%`
+    : `Brightness set to ${now}%`
+}
+
+function run([command]) {
+  try {
+    const data = $.NSFileHandle.fileHandleWithStandardInput.readDataToEndOfFile
+    const line = $.NSString.alloc.initWithDataEncoding(data, $.NSUTF8StringEncoding).js
+    const request = JSON.parse(line)
+    const hud = changeBrightness(command, request.arguments || {}, request.preferences || {})
+    return JSON.stringify({ hud })
+  } catch (error) {
+    // console.log writes to stderr. An error left to osascript comes out as “execution error: …”.
+    console.log(error.message)
+    $.exit(1)
+  }
+}

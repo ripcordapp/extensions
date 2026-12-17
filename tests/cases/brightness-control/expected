@@ -1,0 +1,105 @@
+-- up
+{"hud":"Brightness set to 57%"}
+lunar @ displays cursor --json
+lunar @ displays AAAA-1 brightness -- +10
+
+-- down, with no options sent
+{"hud":"Brightness set to 37%"}
+lunar @ displays cursor --json
+lunar @ displays AAAA-1 brightness -- -10
+
+-- up by 25
+{"hud":"Brightness set to 72%"}
+lunar @ displays cursor --json
+lunar @ displays AAAA-1 brightness -- +25
+
+-- down by a step that isn't one
+{"hud":"Brightness set to 37%"}
+lunar @ displays cursor --json
+lunar @ displays AAAA-1 brightness -- -10
+
+-- set to 60
+{"hud":"Brightness set to 60%"}
+lunar @ displays cursor --json
+lunar @ displays AAAA-1 brightness 60
+
+-- set to “abc”
+Type a number from 0 to 100.
+exit 1
+
+-- set to “101”
+Type a number from 0 to 100.
+exit 1
+
+-- set to “-5”
+Type a number from 0 to 100.
+exit 1
+
+-- set to “”
+Type a number from 0 to 100.
+exit 1
+
+-- max
+{"hud":"Brightness set to 100%"}
+lunar @ displays cursor --json
+lunar @ displays AAAA-1 brightness 100
+
+-- min
+{"hud":"Brightness set to 0%"}
+lunar @ displays cursor --json
+lunar @ displays AAAA-1 brightness 0
+
+-- up from 95
+{"hud":"Brightness set to 100%"}
+lunar @ displays cursor --json
+lunar @ displays AAAA-1 brightness -- +10
+
+-- down from 5
+{"hud":"Brightness set to 0%"}
+lunar @ displays cursor --json
+lunar @ displays AAAA-1 brightness -- -10
+
+-- set to 0, adaptive and named
+{"hud":"27\" 左: 0%"}
+lunar @ displays cursor --json
+lunar @ displays AAAA-1 adaptive off
+lunar @ displays AAAA-1 brightness 0
+
+-- up, adaptive and named
+{"hud":"27\" 左: 57%"}
+lunar @ displays cursor --json
+lunar @ displays AAAA-1 brightness -- +10
+
+-- a read that fails
+Display Not Found: cursor
+exit 1
+lunar @ displays cursor --json
+
+-- adaptive mode that stays on
+Error: Lunar refused
+exit 1
+lunar @ displays cursor --json
+lunar @ displays AAAA-1 adaptive off
+
+-- a change that fails
+Error: Lunar refused
+exit 1
+lunar @ displays cursor --json
+lunar @ displays AAAA-1 brightness -- +10
+
+-- a level that fails
+Error: Lunar refused
+exit 1
+lunar @ displays cursor --json
+lunar @ displays AAAA-1 adaptive off
+lunar @ displays AAAA-1 brightness 100
+
+-- no display
+Lunar found no display under the cursor.
+exit 1
+lunar @ displays cursor --json
+
+-- no Lunar
+Lunar isn't in the Applications folder. Install it from lunar.fyi.
+exit 1
+

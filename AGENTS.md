@@ -497,3 +497,4 @@ to hold:
 | `sleep-timer` | wait by the clock in a `background` command, and go on with the time left after a relaunch |
 | `lid-awake` | put things back with a `trap` and `cleanup`, and run a `privileged:` line |
 | `arc`, `cra`, `chrome` | drive an app with AppleScript and Accessibility, ask for more time, read a SQLite file with `sqlite3`'s JSON, and share one script between three extensions |
+| `brightness-control` | run an app's own command line from JavaScript for Automation, read the JSON it prints, and fail with one plain line |

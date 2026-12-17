@@ -1,0 +1,38 @@
+{
+  "apiVersion": 1,
+  "name": "brightness-control",
+  "title": "Brightness Control",
+  "description": "Change the brightness of the display the cursor is on, with Lunar.",
+  "version": "0.1.0",
+  "author": "Ripcord",
+  "icon": "icon.png",
+  "categories": ["System"],
+  "app": "fyi.lunar.Lunar",
+  "permissions": ["exec"],
+  "preferences": [
+    { "name": "step", "type": "number", "title": "Step Size", "min": 1, "max": 100,
+      "description": "How many percent Brightness Up and Brightness Down change it by.", "default": "10" },
+    { "name": "show-display-name", "type": "checkbox", "title": "Show Display Name",
+      "description": "Name the display in the message that says its brightness.", "default": "false" }
+  ],
+  "commands": [
+    { "name": "up", "title": "Brightness Up",
+      "description": "Brighten the display the cursor is on by the step size.",
+      "mode": "run", "run": "bin/brightness-control up", "timeout": 10 },
+    { "name": "down", "title": "Brightness Down",
+      "description": "Dim the display the cursor is on by the step size.",
+      "mode": "run", "run": "bin/brightness-control down", "timeout": 10 },
+    { "name": "set-brightness", "title": "Set Brightness",
+      "description": "Set the display the cursor is on to the brightness in its field.",
+      "mode": "run", "run": "bin/brightness-control set-brightness", "timeout": 10,
+      "arguments": [
+        { "name": "level", "type": "text", "placeholder": "Brightness (0-100)" }
+      ] },
+    { "name": "max-brightness", "title": "Max Brightness",
+      "description": "Set the display the cursor is on to 100%.",
+      "mode": "run", "run": "bin/brightness-control max-brightness", "timeout": 10 },
+    { "name": "min-brightness", "title": "Min Brightness",
+      "description": "Set the display the cursor is on to 0%.",
+      "mode": "run", "run": "bin/brightness-control min-brightness", "timeout": 10 }
+  ]
+}
