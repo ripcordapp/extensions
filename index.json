@@ -69,7 +69,7 @@
       "name": "brightness-control",
       "title": "Brightness Control",
       "description": "Change the brightness of the display the cursor is on, with Lunar.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": "Ripcord",
       "path": "extensions/brightness-control",
       "permissions": [
@@ -97,7 +97,6 @@
           "description": "Set the display the cursor is on to 0%."
         }
       ],
-      "app": "fyi.lunar.Lunar",
       "icon": "extensions/brightness-control/icon.png",
       "categories": [
         "System"

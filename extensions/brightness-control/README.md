@@ -8,7 +8,8 @@ Control.
 - **Max Brightness** sets it to 100%, and **Min Brightness** to 0%.
 
 It needs [Lunar](https://lunar.fyi) in the Applications folder, and runs the command line inside
-that app. Ripcord keeps the commands out of the root search on a Mac without Lunar.
+that app. Without Lunar, the commands say where to get it. The manifest doesn't name Lunar as its
+`app`, as Ripcord would then draw Lunar's icon on the commands in place of this extension's.
 
 Set, Max and Min Brightness turn Lunar's adaptive mode off for that display when it's on, as
 Raycast's do, since Lunar would move the brightness again. They leave it off: turn it back on in
