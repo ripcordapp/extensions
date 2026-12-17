@@ -66,6 +66,44 @@
       ]
     },
     {
+      "name": "brightness-control",
+      "title": "Brightness Control",
+      "description": "Change the brightness of the display the cursor is on, with Lunar.",
+      "version": "0.1.0",
+      "author": "Ripcord",
+      "path": "extensions/brightness-control",
+      "permissions": [
+        "exec"
+      ],
+      "commands": [
+        {
+          "title": "Brightness Up",
+          "description": "Brighten the display the cursor is on by the step size."
+        },
+        {
+          "title": "Brightness Down",
+          "description": "Dim the display the cursor is on by the step size."
+        },
+        {
+          "title": "Set Brightness",
+          "description": "Set the display the cursor is on to the brightness in its field."
+        },
+        {
+          "title": "Max Brightness",
+          "description": "Set the display the cursor is on to 100%."
+        },
+        {
+          "title": "Min Brightness",
+          "description": "Set the display the cursor is on to 0%."
+        }
+      ],
+      "app": "fyi.lunar.Lunar",
+      "icon": "extensions/brightness-control/icon.png",
+      "categories": [
+        "System"
+      ]
+    },
+    {
       "name": "chrome",
       "title": "Google Chrome",
       "description": "Open new windows in Google Chrome, incognito too, and search Chrome's history.",

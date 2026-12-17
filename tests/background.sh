@@ -1,7 +1,7 @@
-# Sourced by the cases of Coffee, Sleep Timer and Lid Awake, first thing. No test keeps this Mac
-# awake, puts it to sleep or asks sudo for anything: it makes a folder of stand-ins and points
-# the extensions at them, through the variables they take their commands from and through PATH.
-# Each writes what it was run with to a log, which `ask` prints under the answer.
+# Sourced by the cases of Coffee, Sleep Timer, Lid Awake and Brightness Control, first thing. No
+# test keeps this Mac awake, puts it to sleep or asks sudo for anything: it makes a folder of
+# stand-ins and points the extensions at them, through the variables they take their commands from
+# and through PATH. Each writes what it was run with to a log, which `ask` prints under the answer.
 cd "$(dirname "$0")/.." || exit 1
 cat > /dev/null
 STUBS=$(mktemp -d) || exit 1
