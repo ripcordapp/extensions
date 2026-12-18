@@ -43,6 +43,12 @@ ask "up from 95" "$brightness up" "$(request up '{}')"
 display 5 false Built-in
 ask "down from 5" "$brightness down" "$(request down '{}')"
 
+display 47 false Built-in
+ask "up on the built-in display" "$brightness up" "$(request up '{}' '{"display":"builtin"}')"
+ask "max on the built-in display" "$brightness max-brightness" \
+  "$(request max-brightness '{}' '{"display":"builtin"}')"
+ask "up on a display that isn't an option" "$brightness up" "$(request up '{}' '{"display":"main"}')"
+
 display 47 true '27\" 左'
 ask "set to 0, adaptive and named" "$brightness set-brightness" \
   "$(request set-brightness '{"level":"0"}' '{"show-display-name":"true"}')"
@@ -58,5 +64,6 @@ ask "a level that fails" "$brightness max-brightness" "$(request max-brightness 
 FAILS=
 echo '{}' > "$STUBS/display"
 ask "no display" "$brightness up" "$(request up '{}')"
+ask "no built-in display" "$brightness up" "$(request up '{}' '{"display":"builtin"}')"
 rm "$STUBS/lunar"
 ask "no Lunar" "$brightness up" "$(request up '{}')"

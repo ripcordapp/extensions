@@ -59,6 +59,21 @@ lunar @ displays AAAA-1 brightness -- +10
 lunar @ displays cursor --json
 lunar @ displays AAAA-1 brightness -- -10
 
+-- up on the built-in display
+{"hud":"Brightness set to 57%"}
+lunar @ displays builtin --json
+lunar @ displays AAAA-1 brightness -- +10
+
+-- max on the built-in display
+{"hud":"Brightness set to 100%"}
+lunar @ displays builtin --json
+lunar @ displays AAAA-1 brightness 100
+
+-- up on a display that isn't an option
+{"hud":"Brightness set to 57%"}
+lunar @ displays cursor --json
+lunar @ displays AAAA-1 brightness -- +10
+
 -- set to 0, adaptive and named
 {"hud":"27\" 左: 0%"}
 lunar @ displays cursor --json
@@ -98,6 +113,11 @@ lunar @ displays AAAA-1 brightness 100
 Lunar found no display under the cursor.
 exit 1
 lunar @ displays cursor --json
+
+-- no built-in display
+Lunar found no built-in display.
+exit 1
+lunar @ displays builtin --json
 
 -- no Lunar
 Lunar isn't in the Applications folder. Install it from lunar.fyi.

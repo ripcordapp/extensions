@@ -1,7 +1,7 @@
 # Brightness Control
 
-Changes the brightness of the display the cursor is on, with the commands of Raycast's Brightness
-Control.
+Changes the brightness of the display the cursor is on, or of the Mac's built-in display, with the
+commands of Raycast's Brightness Control.
 
 - **Brightness Up** and **Brightness Down** change it by 10%, or by the step size you set.
 - **Set Brightness** takes a whole number from 0 to 100 in its field.
@@ -17,6 +17,9 @@ Lunar. Brightness Up and Brightness Down don't touch it.
 
 Its options:
 
+- **Display**: the display the commands change. **Under the Cursor**, as it comes, is the one the
+  cursor is on. **Built-in Display** is the Mac's own, wherever the cursor is, so the commands run
+  on an external display change the built-in one.
 - **Step Size**: how many percent Brightness Up and Brightness Down change it by, 10 as it comes.
 - **Show Display Name**: the message names the display, as `Built-in: 57%`. Off as it comes.
 
@@ -30,7 +33,8 @@ Where it differs from Raycast's:
   there and says what Lunar said.
 - Every command's message gives the new brightness alone. Raycast's Set Brightness can give the one
   before it too, and its Max and Min have messages of their own.
-- Both options are set once for all the commands, not for each.
+- Raycast's changes only the display the cursor is on.
+- Its options are set once for all the commands, not for each.
 - It has no Close Raycast option, as Ripcord's panel closes before these commands run.
 
 Written in JavaScript for Automation, which every Mac has, so it needs nothing installed but
