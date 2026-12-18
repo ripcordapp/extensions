@@ -1,7 +1,8 @@
 #!/usr/bin/osascript -l JavaScript
-// Changes the brightness of the display the cursor is on, through the command line in the Lunar
-// app (lunar.fyi), as the command named in the first argument does in Raycast's Brightness
-// Control. JavaScript for Automation: every Mac has it, and it reads the JSON Lunar prints.
+// Changes the brightness of the display the cursor is on, or of the built-in one, through the
+// command line in the Lunar app (lunar.fyi), as the command named in the first argument does in
+// Raycast's Brightness Control. JavaScript for Automation: every Mac has it, and it reads the
+// JSON Lunar prints.
 ObjC.import('Foundation')
 ObjC.import('stdlib')
 
@@ -50,9 +51,14 @@ function changeBrightness(command, fields, options) {
   }[command]
   if (by === undefined && level === undefined) throw new Error('Type a number from 0 to 100.')
 
+  const builtin = options.display === 'builtin'
   // Changed by its id from here on, as the cursor may move to another display meanwhile.
-  const [found] = Object.entries(JSON.parse(lunar('cursor', '--json')))
-  if (!found) throw new Error('Lunar found no display under the cursor.')
+  const [found] = Object.entries(JSON.parse(lunar(builtin ? 'builtin' : 'cursor', '--json')))
+  if (!found) {
+    throw new Error(builtin
+      ? 'Lunar found no built-in display.'
+      : 'Lunar found no display under the cursor.')
+  }
   const [id, display] = found
 
   if (by === undefined) {

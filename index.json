@@ -68,8 +68,8 @@
     {
       "name": "brightness-control",
       "title": "Brightness Control",
-      "description": "Change the brightness of the display the cursor is on, with Lunar.",
-      "version": "0.1.1",
+      "description": "Change the brightness of the display the cursor is on, or of the built-in one, with Lunar.",
+      "version": "0.1.2",
       "author": "Ripcord",
       "path": "extensions/brightness-control",
       "permissions": [
@@ -78,23 +78,23 @@
       "commands": [
         {
           "title": "Brightness Up",
-          "description": "Brighten the display the cursor is on by the step size."
+          "description": "Brighten the display by the step size."
         },
         {
           "title": "Brightness Down",
-          "description": "Dim the display the cursor is on by the step size."
+          "description": "Dim the display by the step size."
         },
         {
           "title": "Set Brightness",
-          "description": "Set the display the cursor is on to the brightness in its field."
+          "description": "Set the display to the brightness in its field."
         },
         {
           "title": "Max Brightness",
-          "description": "Set the display the cursor is on to 100%."
+          "description": "Set the display to 100%."
         },
         {
           "title": "Min Brightness",
-          "description": "Set the display the cursor is on to 0%."
+          "description": "Set the display to 0%."
         }
       ],
       "icon": "extensions/brightness-control/icon.png",
